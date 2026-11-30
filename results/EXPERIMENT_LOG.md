@@ -88,3 +88,157 @@
 - Approved synchronization scope: the complete raw result directories for the selected cross-subject EEGNet baseline and validation-only candidates C1–C7, plus `data/processed/A01-A07T_dev_A08-A09T_test_cross_subject_metadata.json`.
 - Explicitly excluded: `data/processed/A01-A07T_dev_A08-A09T_test_cross_subject_data.npz` (741 MB derived archive retained locally), the zero-byte `results/cross_subject_generation.out.log`, caches, raw recordings, and machine/environment files. The archive is protected by the repository Git-LFS rule but is intentionally not part of this synchronization.
 - Staged review verified all eight run directories and their configurations, JSON/JSONL histories, metrics, best/last checkpoints, and the baseline held-out predictions. Commit `4e83013` (`Preserve EEGNet tuning experiment artifacts`) contains 51 files: the metadata file, this log update, and 49 experiment-artifact files.
+
+## 2026-11-25 — Stage 5 controlled CNN+LSTM comparison
+
+- Inspected the Stage 5 plan, selected baseline config, loader, split and trainer with Get-Content and rg. PyTorch reports 2.8.0+cpu. Reuse normalized central windows and EEGNet evaluation functions. Preserve seed 42, Adam 0.001, decay 0.0001, batch 32, patience 20 and cap 150.
+- Added src/models/cnn_lstm.py and tests/test_cnn_lstm.py. A strided temporal convolution learns 16 multichannel filters; average pooling produces 50 ordered feature vectors for a 16-unit LSTM. Dropout 0.5 precedes four logits.
+- Added src/train_cnn_lstm.py using the existing loader, evaluation and metrics functions. Atomic last.pt includes model, optimizer, torch RNG, best weights and ordered history. Resume restores the durable epoch and rewrites JSONL from that checkpoint. Synthetic interruption/resume and CPU forward/backward/eval tests: python -m pytest -q tests/test_cnn_lstm.py (2 passed, 41.41s). Windows pyreadline3 emitted an ignored console destructor error at interpreter shutdown, exit 0.
+- Launch command: python -u -m src.train_cnn_lstm. Output directory results/cnn_lstm_cross_subject_seed42 contains config, epoch history and checkpoints as generated. Stdout and stderr captured in sibling cnn_lstm_training logs.
+- Training exited 0 after 86 epochs. Best validation epoch 66 (accuracy 0.454365, macro-F1 0.453866). Best checkpoint evaluated on 576 held-out trials: accuracy 0.407986, macro-F1 0.390276. A08 accuracy/F1 0.409722/0.394961; A09 0.406250/0.384386. Python JSON/NumPy inspection verified 86 consecutive history rows, seven output files and 288 predictions per participant. Per-class metrics and confusion matrices are in metrics.json. EEGNet scored higher on validation (0.517995) and held-out macro-F1 (0.552870). Two test participants limit generalization. No tuning or protocol changes.
+## CNN+LSTM validation-only tuning
+
+2026-11-25: Inspected baseline config, history, metrics, source and plan. Predeclared seven single changes: filters 32, hidden 32/64, dropout .25, LR .0005, layers 2, batch 64. Keep baseline eligible and break validation macro-F1 ties by lower validation loss. Parameterized src/models/cnn_lstm.py and src/train_cnn_lstm.py; added src/tune_cnn_lstm.py and validation-only coverage in tests/test_cnn_lstm.py. Command python -m pytest -q tests/test_cnn_lstm.py: 3 passed in 223.98s. Launch python -u -m src.tune_cnn_lstm; separate configs, stdout, histories, checkpoints, validation metrics and catalog under results/cnn_lstm_tuning.
+
+- 2026-11-25 CNN+LSTM tuning: Starting results\cnn_lstm_tuning\filters32, override {'filters': 32}.
+
+- 2026-11-25 CNN+LSTM tuning: Completed filters32: epoch 104 of 124, validation F1 0.472404, accuracy 0.474206.
+
+- 2026-11-25 CNN+LSTM tuning: Starting results\cnn_lstm_tuning\hidden32, override {'hidden': 32}.
+
+- 2026-11-25 CNN+LSTM tuning: Completed hidden32: epoch 73 of 93, validation F1 0.417898, accuracy 0.424603.
+
+- 2026-11-25 CNN+LSTM tuning: Starting results\cnn_lstm_tuning\hidden64, override {'hidden': 64}.
+
+- 2026-11-25 CNN+LSTM tuning: Failed hidden64; see hidden64.err.log.
+
+- WinError 5 replacing last.pt after epoch 116. Added bounded PermissionError retries in src/train_cnn_lstm.py and catalog-aware resume in src/tune_cnn_lstm.py. Launched python -u -m src.tune_cnn_lstm --resume to retain completed rows and recover the interrupted experiment.
+
+- 2026-11-25 CNN+LSTM tuning: Starting results\cnn_lstm_tuning\hidden64, override {'hidden': 64}.
+
+- 2026-11-26 CNN+LSTM tuning: Completed hidden64: epoch 111 of 131, validation F1 0.504916, accuracy 0.503968.
+
+- 2026-11-26 CNN+LSTM tuning: Starting results\cnn_lstm_tuning\dropout025, override {'dropout': 0.25}.
+
+- 2026-11-26 CNN+LSTM tuning: Completed dropout025: epoch 97 of 117, validation F1 0.488058, accuracy 0.482143.
+
+- 2026-11-26 CNN+LSTM tuning: Starting results\cnn_lstm_tuning\lr0005, override {'lr': 0.0005}.
+
+- 2026-11-26 CNN+LSTM tuning: Completed lr0005: epoch 17 of 37, validation F1 0.369543, accuracy 0.388889.
+
+- 2026-11-26 CNN+LSTM tuning: Starting results\cnn_lstm_tuning\layers2, override {'layers': 2}.
+
+- 2026-11-26 CNN+LSTM tuning: Completed layers2: epoch 63 of 83, validation F1 0.416801, accuracy 0.414683.
+
+- 2026-11-26 CNN+LSTM tuning: Starting results\cnn_lstm_tuning\batch64, override {'batch_size': 64}.
+
+- 2026-11-26 CNN+LSTM tuning: Completed batch64: epoch 18 of 38, validation F1 0.364497, accuracy 0.384921.
+
+- 2026-11-26 CNN+LSTM tuning: Validation selection: hidden64, macro-F1 0.504916.
+
+## 2026-11-27 — Fixed CNN+LSTM final evaluation
+
+- Rechecked Stage 5 and the selection record. Added src/evaluate_selected_cnn_lstm.py for the approved one-pass evaluation of hidden64 epoch 111 with the existing cross-subject loader and metrics. Command: python -m src.evaluate_selected_cnn_lstm. Save predictions, pooled and participant metrics and checkpoint SHA-256 in hidden64/final_evaluation.
+- Final evaluation exited 0. Pooled accuracy 0.361111 (208/576), macro-F1 0.352410. A08 accuracy/F1 0.399306/0.395821; A09 0.322917/0.310934. Validation F1 rose from 0.453866 to 0.504916 but pooled test F1 fell from 0.390276 to 0.352410; EEGNet remains the stronger reference (0.552870 pooled). Results cover two test participants. Close the fixed comparison here.
+- 2026-11-27 approved seven-fold comparison. Added src/compare_cnn_lstm_folds.py and optional split_loader in src/train_cnn_lstm.py. Each fold uses the existing train/validation assignments of the six remaining participants, fits channel statistics on their full unnormalized training epochs, then applies the central window. Dataset reader opens development train/val members only. Command: python -m src.compare_cnn_lstm_folds. Separate results/cnn_lstm_development_folds stores fold indices, normalization, checkpoints, histories, metrics, predictions and final comparison.
+
+- 2026-11-27 22:48 development folds: Training results\cnn_lstm_development_folds\A01\hidden16, seed 42; best checkpoint selected on inner validation.
+
+- 2026-11-27 22:53 development folds: A01 hidden16, epoch 47, outer accuracy 0.343750, macro-F1 0.316659.
+
+- 2026-11-27 22:53 development folds: Training results\cnn_lstm_development_folds\A01\hidden64, seed 42; best checkpoint selected on inner validation.
+
+- 2026-11-27 23:01 development folds: A01 hidden64, epoch 73, outer accuracy 0.312500, macro-F1 0.307470.
+
+- 2026-11-27 23:01 development folds: Training results\cnn_lstm_development_folds\A02\hidden16, seed 42; best checkpoint selected on inner validation.
+
+- 2026-11-27 23:05 development folds: A02 hidden16, epoch 37, outer accuracy 0.298611, macro-F1 0.259528.
+
+- 2026-11-27 23:05 development folds: Training results\cnn_lstm_development_folds\A02\hidden64, seed 42; best checkpoint selected on inner validation.
+
+- 2026-11-27 23:16 development folds: A02 hidden64, epoch 97, outer accuracy 0.256944, macro-F1 0.210976.
+
+- 2026-11-27 23:16 development folds: Training results\cnn_lstm_development_folds\A03\hidden16, seed 42; best checkpoint selected on inner validation.
+
+- 2026-11-27 23:23 development folds: A03 hidden16, epoch 108, outer accuracy 0.378472, macro-F1 0.375588.
+
+- 2026-11-27 23:23 development folds: Training results\cnn_lstm_development_folds\A03\hidden64, seed 42; best checkpoint selected on inner validation.
+
+- 2026-11-27 23:30 development folds: A03 hidden64, epoch 55, outer accuracy 0.381944, macro-F1 0.382507.
+
+- 2026-11-27 23:30 development folds: Training results\cnn_lstm_development_folds\A04\hidden16, seed 42; best checkpoint selected on inner validation.
+
+- 2026-11-27 23:44 development folds: A04 hidden16, epoch 39, outer accuracy 0.291667, macro-F1 0.209032.
+
+- 2026-11-27 23:44 development folds: Training results\cnn_lstm_development_folds\A04\hidden64, seed 42; best checkpoint selected on inner validation.
+- 2026-11-28: A04 hidden64 interrupted after seven history rows. Process check found no active fold trainer. Resuming python -m src.compare_cnn_lstm_folds from last.pt, skipping completed fits.
+
+- 2026-11-28 07:28 development folds: Training results\cnn_lstm_development_folds\A04\hidden64, seed 42; best checkpoint selected on inner validation.
+
+- 2026-11-28 07:53 development folds: A04 hidden64, epoch 114, outer accuracy 0.295139, macro-F1 0.237740.
+
+- 2026-11-28 07:54 development folds: Training results\cnn_lstm_development_folds\A05\hidden16, seed 42; best checkpoint selected on inner validation.
+
+- 2026-11-28 07:59 development folds: A05 hidden16, epoch 27, outer accuracy 0.270833, macro-F1 0.179828.
+
+- 2026-11-28 07:59 development folds: Training results\cnn_lstm_development_folds\A05\hidden64, seed 42; best checkpoint selected on inner validation.
+
+- 2026-11-28 08:10 development folds: A05 hidden64, epoch 58, outer accuracy 0.291667, macro-F1 0.197525.
+
+- 2026-11-28 08:10 development folds: Training results\cnn_lstm_development_folds\A06\hidden16, seed 42; best checkpoint selected on inner validation.
+
+- 2026-11-28 08:25 development folds: A06 hidden16, epoch 104, outer accuracy 0.246528, macro-F1 0.124950.
+
+- 2026-11-28 08:25 development folds: Training results\cnn_lstm_development_folds\A06\hidden64, seed 42; best checkpoint selected on inner validation.
+
+- 2026-11-28 08:37 development folds: A06 hidden64, epoch 59, outer accuracy 0.263889, macro-F1 0.148270.
+
+- 2026-11-28 08:37 development folds: Training results\cnn_lstm_development_folds\A07\hidden16, seed 42; best checkpoint selected on inner validation.
+- 2026-11-28: A07 hidden16 stopped after 68 recorded epochs. Confirmed no matching process, then resumed using python -m src.compare_cnn_lstm_folds.
+
+- 2026-11-28 10:50 development folds: Training results\cnn_lstm_development_folds\A07\hidden16, seed 42; best checkpoint selected on inner validation.
+
+- 2026-11-28 10:51 development folds: A07 hidden16, epoch 109, outer accuracy 0.302083, macro-F1 0.280767.
+
+- 2026-11-28 10:51 development folds: Training results\cnn_lstm_development_folds\A07\hidden64, seed 42; best checkpoint selected on inner validation.
+
+- 2026-11-28 11:00 development folds: A07 hidden64, epoch 103, outer accuracy 0.270833, macro-F1 0.253637.
+
+- 2026-11-28 11:00 development folds: All 14 fits complete. Equal-participant mean macro-F1 {16: 0.2494788072036662, 64: 0.2483034503061834}.
+- 2026-11-28 verification: recomputed macro-F1 from all 14 outer_predictions.npz files, checked 288 predictions and fold source IDs per fit, and verified 2,016 unique source IDs across each fold's partitions. All checks passed. Equal-participant means 0.249479 (16) and 0.248303 (64); widening gave no consistent gain.
+- 2026-11-28 follow-up diagnosis: inspected Stage 4/5 requirements and src/models/cnn_lstm.py. Aggregated the seven hidden16 outer_predictions.npz files with NumPy bincount on y_pred and 4*y_true+y_pred. A05 predictions [160,128,0,0], A06 [1,1,27,259]; pooled Both Feet recall 70/504. Data scarcity versus participant shift cannot be causally separated here. Proposed one fixed temporal-mean readout candidate on the same seven development folds, paired with hidden16. Awaiting approval of this architecture change. These reused development folds provide exploratory comparisons.
+- 2026-11-29 temporal-mean experiment approved. Modified src/models/cnn_lstm.py, src/train_cnn_lstm.py and src/compare_cnn_lstm_folds.py to expose a mean readout over 50 recurrent outputs and run seven fixed hidden16 folds. Each fold checks source indices, channels and normalization against its original manifest before training. Command: python -m src.compare_cnn_lstm_folds --temporal-mean. Compare paired outer macro-F1, feet recall and A05/A06 prediction counts.
+
+- 2026-11-29 17:58 development folds: Training results\cnn_lstm_temporal_mean_folds\A01\hidden16, seed 42; best checkpoint selected on inner validation.
+
+- 2026-11-29 18:03 development folds: A01 hidden16, epoch 55, outer accuracy 0.482639, macro-F1 0.480202.
+
+- 2026-11-29 18:03 development folds: Training results\cnn_lstm_temporal_mean_folds\A02\hidden16, seed 42; best checkpoint selected on inner validation.
+
+- 2026-11-29 18:34 development folds: A02 hidden16, epoch 39, outer accuracy 0.270833, macro-F1 0.197110.
+
+- 2026-11-29 18:34 development folds: Training results\cnn_lstm_temporal_mean_folds\A03\hidden16, seed 42; best checkpoint selected on inner validation.
+
+- 2026-11-29 18:41 development folds: A03 hidden16, epoch 48, outer accuracy 0.465278, macro-F1 0.453705.
+
+- 2026-11-29 18:41 development folds: Training results\cnn_lstm_temporal_mean_folds\A04\hidden16, seed 42; best checkpoint selected on inner validation.
+
+- 2026-11-29 18:52 development folds: A04 hidden16, epoch 53, outer accuracy 0.326389, macro-F1 0.250758.
+
+- 2026-11-29 18:52 development folds: Training results\cnn_lstm_temporal_mean_folds\A05\hidden16, seed 42; best checkpoint selected on inner validation.
+
+- 2026-11-29 19:04 development folds: A05 hidden16, epoch 51, outer accuracy 0.284722, macro-F1 0.190591.
+
+- 2026-11-29 19:07 development folds: Training results\cnn_lstm_temporal_mean_folds\A06\hidden16, seed 42; best checkpoint selected on inner validation.
+- 2026-11-29: CPU smoke verified exact temporal mean across 50 steps, logits and finite gradients. A06 interrupted with 59 history rows; process inventory found no matching trainer. Resumed python -m src.compare_cnn_lstm_folds --temporal-mean from the stored checkpoint.
+
+- 2026-11-29 19:47 development folds: Training results\cnn_lstm_temporal_mean_folds\A06\hidden16, seed 42; best checkpoint selected on inner validation.
+
+- 2026-11-29 19:48 development folds: A06 hidden16, epoch 45, outer accuracy 0.267361, macro-F1 0.146190.
+
+- 2026-11-29 19:48 development folds: Training results\cnn_lstm_temporal_mean_folds\A07\hidden16, seed 42; best checkpoint selected on inner validation.
+
+- 2026-11-29 19:53 development folds: A07 hidden16, epoch 77, outer accuracy 0.277778, macro-F1 0.264433.
+
+- 2026-11-29 19:53 development folds: results\cnn_lstm_temporal_mean_folds: all 7 fits complete. Equal-participant mean macro-F1 {16: 0.2832843418964491}.
+- Temporal-mean conclusion (A01–A07): all seven completed. Mean outer macro-F1 0.283284 vs 0.249479 last-state, gain 0.033806, higher in five folds. NumPy inspection of outer_predictions.npz found 70/504 correct feet trials, unchanged. A05 predicted [164,124,0,0]; A06 [9,5,4,270]. Retain candidate for development; class collapse persists. A08/A09 excluded. One seed and reused development folds limit inference.
