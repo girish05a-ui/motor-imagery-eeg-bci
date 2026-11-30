@@ -1,5 +1,9 @@
 # Recorded-trial replay for Phase 2
 
+**Three-model presentation:** load [commands.json](presentation/commands.json) in the simulator. Every event has a source trial ID, participant and three predicted labels. Pick the model key `eegnet`, `csp_lda` or `cnn_lstm` before playback. [Measured scores](presentation/metrics.json) cover the same 576 A08/A09 trials. Use these as offline accuracy labels. Keep scoring.npz separate from the command handler. The events follow archive order; this file supplies trial-wise decisions, not continuous-time EEG or timestamps.
+
+For model-driven replay call `replay(epoch_volts, channel_names, include_cnn_lstm=True)`. EEGNet and the 64-unit CNN+LSTM use the original validation-selected checkpoints. The fixed CSP+LDA implementation is in src/models/csp_lda.py; run `python -m src.paired_benchmark csp_lda` from the repository root to fit it using the project archive. All three share the packaged contract. A08/A09 are held-out **test** participants. Use the A01–A07 inner validation split for model selection.
+
 Run from the repository root with the research Python environment:
 
     python -m src.replay_trial

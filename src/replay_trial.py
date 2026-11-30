@@ -5,13 +5,13 @@ import numpy as np
 import torch
 from scipy.signal import butter, filtfilt
 from src.models.eegnet import EEGNet
-from src.paired_benchmark import classify
+from src.models.csp_lda import classify
 
 REPO = Path(__file__).resolve().parents[1]
 HANDOFF = REPO / "handoff"
 
 
-def replay(epoch_volts, channel_names):
+def replay(epoch_volts, channel_names, include_cnn_lstm=False):
     spec = json.loads((HANDOFF/"contract.json").read_text())
     if list(channel_names) != spec["channels"]:
         raise ValueError("Channel order differs from the training archive")
@@ -28,7 +28,17 @@ def replay(epoch_volts, channel_names):
         eeg = int(model(torch.from_numpy(v)[None,None]).argmax(1).item())
     with np.load(REPO/"results/paired_benchmark/csp_lda/replay_model.npz") as state:
         csp = int(classify(v[None],state)[0])
-    return {"eegnet":eeg, "csp_lda":csp}
+    output = {"eegnet":eeg, "csp_lda":csp}
+    if include_cnn_lstm:
+        from src.models.cnn_lstm import CNNLSTM
+        recurrent = CNNLSTM(hidden=64).eval()
+        ck = torch.load(REPO/"results/cnn_lstm_tuning/hidden64/best_validation.pt",
+                        map_location="cpu", weights_only=True)
+        assert ck["epoch"] == 111
+        recurrent.load_state_dict(ck["model_state_dict"])
+        with torch.no_grad():
+            output["cnn_lstm"] = int(recurrent(torch.from_numpy(v)[None,None]).argmax(1).item())
+    return output
 
 
 if __name__ == "__main__":

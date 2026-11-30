@@ -274,3 +274,13 @@
 
 - 2026-11-30 18:50 development folds: Starting eegnet A01 using original fold manifest.
 - 2026-11-30 handoff and draft verification: all 29 CNN+LSTM history.jsonl files had contiguous epochs and both checkpoints. CSP-LDA scored mean outer macro-F1 0.298922 and pooled accuracy 0.352679; feet 144/504. Added results/RESEARCH_INDEX.md, handoff/contract.json and README, src/replay_trial.py, tests/test_replay_handoff.py and paper/{manuscript.xml,build.py,README.md,motor_imagery_draft.pdf,motor_imagery_draft.tex}. python -m pytest -q tests/test_replay_handoff.py tests/test_cnn_lstm.py tests/test_eegnet_smoke.py: 5 passed. Synthetic replay IDs 2/0; A02T trial 7 raw versus archived normalized input returned 0/0 for both paths. python paper/build.py verified 28 sets of paired outer predictions and rendered the review draft. Matched EEGNet is a separate follow-on run and has no aggregate in this draft.
+
+- 2026-11-30 19:16 development folds: eegnet A01 accuracy 0.496528, macro-F1 0.447549.
+
+- 2026-11-30 19:16 development folds: Starting eegnet A02 using original fold manifest.
+
+- 2026-11-30 19:48 development folds: eegnet A02 accuracy 0.267361, macro-F1 0.226882.
+
+- 2026-11-30 19:48 development folds: Starting eegnet A03 using original fold manifest.
+- 2026-11-30 presentation and publication revision. Reviewed the supplied 50-page bioprinting manuscript and 47-page landscape supplement as structural references. Located existing frozen CSP replay weights and all seven fold models via git ls-files. Extracted identical CSP functions into src/models/csp_lda.py, linked from README, and added src/evaluate_csp_lda.py for frozen A08/A09 evaluation plus three-model replay records. Historical neural predictions are reused. src/replay_trial.py also supports the validation-selected CNN-LSTM checkpoint. Matched EEGNet process was already running; no duplicate was launched.
+- Presentation verification: python -m src.evaluate_csp_lda succeeded. CSP frozen model SHA-256 9b6096a2055ab7262cbf3e5028c4dacc9fd419bcd7654c7c055d7c642fcff66c. A08 accuracy/F1 0.402778/0.345708; A09 0.413194/0.371180; pooled 0.407986/0.360889. Three predictions per trial exported to handoff/presentation. Raw-epoch replay matched all three archived decisions on A08T and A09T trial 0; python -m pytest -q tests/test_replay_handoff.py passed. Updated paper/manuscript.xml, added paper/build_supplement.py and regenerated both manuscript formats plus the landscape supplement.

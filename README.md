@@ -1,5 +1,9 @@
 # Motor Imagery EEG Classifier — Preprocessing & Modeling Pipeline
 
+## Phase 2: start here
+
+Use the **eegnet-cross-subject-baseline** branch. [CSP+LDA source](src/models/csp_lda.py) · [trained CSP+LDA replay weights](results/paired_benchmark/csp_lda/replay_model.npz) · [seven-fold training command and implementation](src/paired_benchmark.py) · [team replay guide](handoff/README.md) · [research manuscript](paper/motor_imagery_draft.pdf) · [supplementary evidence](paper/supplementary_material.pdf).
+
 **Project:** Deep Learning-Based Motor Imagery EEG Classification for a Simulated Real-Time Brain–Computer Interface  
 **Scope:** Person 1 (EEG Data Loading, Preprocessing, Validation & Modeling Handoff)  
 **Dataset:** BCI Competition IV Dataset 2a (9 subjects, 22 EEG channels, 250 Hz, 4-class motor imagery)  
