@@ -1,0 +1,43 @@
+<paper>
+<title>Four-Class Motor Imagery Across Participants: Spatial Filtering and Recurrent Readout on BCI Competition IV-2a</title>
+<column>
+<h>Abstract</h>
+<p>A decoder can achieve a reasonable aggregate score while rarely producing a command for a particular user. We examined this failure in four-class motor-imagery EEG with paired leave-one-participant-out evaluation on seven development participants. We compared one-versus-rest common spatial patterns with shrinkage linear discriminant analysis (CSP-LDA) against compact convolutional recurrent networks. Across 2,016 trials, mean participant macro-F1 was {csp} for CSP-LDA, 0.2495 for the final-state CNN-LSTM and 0.2833 for a parameter-matched temporal-mean readout. The change improved five of seven folds, yet both readouts correctly identified only 70 of 504 feet trials. These exploratory results motivate reporting class coverage alongside average decoding performance in simulated command interfaces.</p>
+<h>I. Introduction</h>
+<p>A four-command interface needs every intended movement to remain decodable when the participant changes. Common spatial patterns exploit differences in spatial signal variance [2]. EEGNet learns temporal and spatial filters jointly in a compact network [3]. A CNN-LSTM offers a third mechanism: learn short multichannel features, integrate them over time, and classify the resulting sequence. Increasing recurrent capacity or retaining more of the sequence could affect a new participant differently than a new trial from a familiar participant.</p>
+<p>Protocol differences complicate numerical comparisons. MOABB formalized matched evaluations across EEG pipelines [4]. CTNet and EEGEncoder report subject-dependent and cross-subject motor-imagery experiments [5,6]. We examine a narrower question: on identical trials, how much does a temporal readout change command coverage, and how does its participant-level performance compare with a fixed spatial-filter baseline?</p>
+</column>
+<column>
+<h>II. Data and evaluation</h>
+<p>We used training-session recordings from BCI Competition IV dataset 2a [1]. Each participant contributed 288 cue-locked trials, equally divided among left hand, right hand, both feet and tongue. We excluded EOG channels, retained the 22 EEG channels at 250 Hz, and kept artifact-flagged trials. A fourth-order 8-30 Hz Butterworth bandpass with forward-backward filtering was applied to four-second epochs. Models received samples 125 through 874, covering 0.5-3.5 s after the cue.</p>
+<p>Each outer fold reserved all 288 trials of one of A01-A07. The other six contributed 1,296 training trials and 432 inner-validation trials under the existing participant-and-class stratification. Channel means and standard deviations were fitted on full training epochs, frozen and applied before central-window decoding. All methods used identical source trial indices. No target-person EEG was used for fitting or calibration.</p>
+<h>III. Decoders</h>
+<p>CSP-LDA used centered, trace-normalized trial covariance. For each class against its complement we solved a generalized eigenproblem with a diagonal ridge of 1e-8 in the composite covariance. One filter from each extreme yielded eight log projected-variance features. An automatic-shrinkage least-squares LDA fitted the training features. We fixed this specification before evaluating its folds.</p>
+<p>The recurrent decoder used 16 temporal convolution filters spanning all channels (kernel 15, stride 5), batch normalization, ELU and average pooling. A unidirectional LSTM received 50 ordered vectors. We compared 16 and 64 hidden units, then replaced the final-state readout of the 16-unit model with an unweighted mean over its 50 outputs. Dropout was 0.5. Adam used learning rate 0.001, weight decay 0.0001 and batch size 32. Training used seed 42 and up to 150 epochs, with patience 20 on inner-validation macro-F1 and lower validation loss breaking ties.</p>
+</column>
+<column>
+<h>IV. Results</h>
+<p>Table I reports the four-class macro-F1 of each participant, giving equal weight to each person in the final row. The predictions for each model were matched by source trial ID before calculation.</p>
+<table/>
+<p>Temporal averaging increased mean macro-F1 by 0.0338 over the final-state 16-unit model. The largest gain was on A01 (0.3167 to 0.4802), while A02 fell from 0.2595 to 0.1971. Increasing width alone yielded 0.2483. CSP-LDA ranged from 0.1258 on A06 to 0.5127 on A01. The spread across participants limits what a single average can establish.</p>
+<p>Among 504 true feet trials, recall was 13.9% for both 16-unit readouts. The temporal-mean model predicted left hand 164 times and right hand 124 times on A05, with zero feet or tongue predictions. On A06 it predicted tongue on 270 of 288 trials. In the proposed command map, A05 would receive no forward or stop/select commands from that decoder on these trials. This is an implication of the mapping, not a measured control outcome.</p>
+<p>CSP-LDA correctly recovered 144 of 504 feet trials (28.6%), versus 70 for the temporal-mean CNN-LSTM. Right-hand recall favored the temporal-mean model (261 versus 222 correct). Across the 2,016 outer predictions, accuracy was 35.27% for CSP-LDA and 33.93% for temporal averaging.</p>
+<h>Historical holdout</h>
+<p>On the original A08/A09 holdout, selected EEGNet achieved pooled macro-F1 0.5529 and accuracy 0.5608. The original and width-tuned CNN-LSTMs achieved pooled macro-F1 0.3903 and 0.3524. These two participants and the training allocation differ from Table I. We report these scores separately.</p>
+</column>
+<column>
+<h>V. Discussion and limitations</h>
+<p>Temporal averaging lets evidence from each time step reach the classifier directly. Its advantage varied by participant, and the class-specific errors show why mean macro-F1 alone is insufficient for choosing a controller. Classical spatial filtering provides a competitive reference under this limited-data design. None of these observations identifies the physiological cause of errors.</p>
+<p>Seven development participants and one neural initialization limit precision. Earlier development errors motivated the temporal-mean experiment. The paired estimates are therefore exploratory. We make no population-level significance claim. The historical A08/A09 results have also been inspected. Repeating neural fits across prespecified seeds and testing a frozen protocol on an independent compatible cohort would strengthen inference. The second session from the same nine people would measure session shift, not independent-cohort generalization.</p>
+<p>The software handoff supports cue-aligned offline replay using the frozen training normalization and four-class predictions. Forward-backward filtering uses the full recorded epoch. Continuous causal filtering, idle-state detection, latency and closed-loop interaction require separate evaluation.</p>
+<h>VI. Conclusion</h>
+<p>Changing how a recurrent decoder summarizes time improved mean development performance while leaving feet recall unchanged. Reporting paired participant scores and missing commands makes this limitation visible and gives the simulated-interface team a concrete criterion for evaluating future decoders.</p>
+<h>References</h>
+<ref>[1] C. Brunner et al., BCI Competition 2008 - Graz data set A, official dataset description, bbci.de/competition/iv/desc_2a.pdf.</ref>
+<ref>[2] H. Ramoser et al., Optimal spatial filtering of single trial EEG during imagined hand movement, IEEE Trans. Rehabil. Eng., 2000. doi:10.1109/86.895946.</ref>
+<ref>[3] V. J. Lawhern et al., EEGNet: a compact convolutional neural network for EEG-based brain-computer interfaces, J. Neural Eng., 2018. doi:10.1088/1741-2552/aace8c.</ref>
+<ref>[4] V. Jayaram and A. Barachant, MOABB: trustworthy algorithm benchmarking for BCIs, J. Neural Eng., 2018. doi:10.1088/1741-2552/aadea0.</ref>
+<ref>[5] W. Zhao et al., CTNet, Sci. Rep., 2024. doi:10.1038/s41598-024-71118-7.</ref>
+<ref>[6] W. Liao et al., Advancing BCI with a transformer-based model for motor imagery classification, Sci. Rep., 2025. doi:10.1038/s41598-025-06364-4.</ref>
+</column>
+</paper>

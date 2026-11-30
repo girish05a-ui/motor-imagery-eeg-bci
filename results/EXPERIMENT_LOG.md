@@ -242,3 +242,35 @@
 
 - 2026-11-29 19:53 development folds: results\cnn_lstm_temporal_mean_folds: all 7 fits complete. Equal-participant mean macro-F1 {16: 0.2832843418964491}.
 - Temporal-mean conclusion (A01–A07): all seven completed. Mean outer macro-F1 0.283284 vs 0.249479 last-state, gain 0.033806, higher in five folds. NumPy inspection of outer_predictions.npz found 70/504 correct feet trials, unchanged. A05 predicted [164,124,0,0]; A06 [9,5,4,270]. Retain candidate for development; class collapse persists. A08/A09 excluded. One seed and reused development folds limit inference.
+
+- 2026-11-30 18:49 development folds: Starting csp_lda A01 using original fold manifest.
+
+- 2026-11-30 18:49 development folds: csp_lda A01 accuracy 0.548611, macro-F1 0.512688.
+
+- 2026-11-30 18:49 development folds: Starting csp_lda A02 using original fold manifest.
+
+- 2026-11-30 18:49 development folds: csp_lda A02 accuracy 0.250000, macro-F1 0.207882.
+
+- 2026-11-30 18:49 development folds: Starting csp_lda A03 using original fold manifest.
+
+- 2026-11-30 18:49 development folds: csp_lda A03 accuracy 0.479167, macro-F1 0.462359.
+
+- 2026-11-30 18:49 development folds: Starting csp_lda A04 using original fold manifest.
+
+- 2026-11-30 18:49 development folds: csp_lda A04 accuracy 0.385417, macro-F1 0.359591.
+
+- 2026-11-30 18:49 development folds: Starting csp_lda A05 using original fold manifest.
+
+- 2026-11-30 18:49 development folds: csp_lda A05 accuracy 0.267361, macro-F1 0.183456.
+
+- 2026-11-30 18:49 development folds: Starting csp_lda A06 using original fold manifest.
+
+- 2026-11-30 18:49 development folds: csp_lda A06 accuracy 0.232639, macro-F1 0.125777.
+
+- 2026-11-30 18:49 development folds: Starting csp_lda A07 using original fold manifest.
+
+- 2026-11-30 18:49 development folds: csp_lda A07 accuracy 0.305556, macro-F1 0.240700.
+- 2026-11-30: pushed CNN+LSTM snapshot d71ea5d to eegnet-cross-subject-baseline. Updated the implementation plan and added src/paired_benchmark.py, an optional model factory in src/train_cnn_lstm.py, and handoff/replay utilities. Fixed four one-vs-rest CSP contrasts, extreme pair per contrast, centered trace-normalized covariance, log variance, automatic shrinkage LDA before scoring. Commands python -m src.paired_benchmark csp_lda and python -m src.paired_benchmark eegnet use existing development fold manifests. Per-fold outputs and scores follow.
+
+- 2026-11-30 18:50 development folds: Starting eegnet A01 using original fold manifest.
+- 2026-11-30 handoff and draft verification: all 29 CNN+LSTM history.jsonl files had contiguous epochs and both checkpoints. CSP-LDA scored mean outer macro-F1 0.298922 and pooled accuracy 0.352679; feet 144/504. Added results/RESEARCH_INDEX.md, handoff/contract.json and README, src/replay_trial.py, tests/test_replay_handoff.py and paper/{manuscript.xml,build.py,README.md,motor_imagery_draft.pdf,motor_imagery_draft.tex}. python -m pytest -q tests/test_replay_handoff.py tests/test_cnn_lstm.py tests/test_eegnet_smoke.py: 5 passed. Synthetic replay IDs 2/0; A02T trial 7 raw versus archived normalized input returned 0/0 for both paths. python paper/build.py verified 28 sets of paired outer predictions and rendered the review draft. Matched EEGNet is a separate follow-on run and has no aggregate in this draft.

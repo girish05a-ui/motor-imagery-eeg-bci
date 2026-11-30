@@ -43,7 +43,7 @@ def write_history(out, history):
     replace_with_retry(tmp, out / "history.jsonl")
 
 
-def run(out, resume, config, split_loader=None):
+def run(out, resume, config, split_loader=None, model_factory=None):
     out.mkdir(parents=True, exist_ok=resume)
     if (out / "metrics.json").exists():
         raise ValueError("Completed experiment")
@@ -52,7 +52,7 @@ def run(out, resume, config, split_loader=None):
     np.random.seed(config["seed"])
     random.seed(config["seed"])
     torch.use_deterministic_algorithms(True)
-    model = CNNLSTM(config["filters"], config["hidden"], config["dropout"], config.get("layers", 1),
+    model = model_factory() if model_factory else CNNLSTM(config["filters"], config["hidden"], config["dropout"], config.get("layers", 1),
                     config.get("temporal_mean", False))
     optimizer = torch.optim.Adam(model.parameters(), lr=config["lr"], weight_decay=config["weight_decay"])
     history, best, best_key = [], None, (-1., float("-inf"))

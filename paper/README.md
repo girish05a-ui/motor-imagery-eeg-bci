@@ -1,0 +1,9 @@
+# Manuscript and publication path
+
+Open motor_imagery_draft.pdf for the two-column review copy. Edit manuscript.xml and run python paper/build.py from the repository root to regenerate the PDF and IEEEtran conference source. The PDF uses ReportLab; the editable .tex can be compiled with IEEEtran in the target venue environment. Add author names, order, affiliations, acknowledgments, funding, data-use declarations and corresponding author after team review.
+
+The builder recomputes macro-F1 from trial predictions and verifies labels and source IDs across paired folds. A matched EEGNet column is emitted only when all seven outer metrics exist. Review the prose and methods before submission whenever a model column changes.
+
+**Submission strategy:** use a short empirical signal-processing/BCI conference paper or a reproducibility workshop as the first target. BIOSIGNALS has published both full and short papers on biosignal processing, including BCI work (https://biostec.scitevents.org/Abstract.aspx?idEvent=ewhA7%2Fz3N5E%3D). This establishes topical fit only. Confirm the active call, deadline, page limit, review anonymity, fees and official template with the faculty lead before submitting. The IEEE-style source is a working format; venue requirements take precedence.
+
+**Before submission:** complete and audit the matched EEGNet row, present participant-paired differences and zero-recall classes, repeat neural comparisons across fixed seeds if resources allow, and disclose prior development use of these subjects. Cite original data and method papers. For broader generalization claims, freeze the protocol and replicate on a compatible independent cohort. Report replay latency or closed-loop outcomes only after measuring them. Author approval and final venue selection remain with the team.

@@ -265,3 +265,6 @@ Member 3's Phase 1 handoff is complete when:
 - [ ] No unsupported claims about unseen-subject generalization or real-time BCI are made.
 
 **Immediate instruction:** Start with Stage 1 audit only. Do not modify files, train, tune, or implement CNN+LSTM until the audit report is reviewed and approval is given.
+## 2026-11-30 amendment — research and team handoff
+
+This dated amendment supersedes the historical Member 2 ownership assignment. The research track owns CSP+LDA, EEGNet, CNN+LSTM and paired participant evaluation. The simulation team owns cue-aligned recorded-trial replay, command smoothing, and Three.js integration. See handoff/README.md. Freeze the A01–A07 development fold manifests and score each participant with all models; report accuracy, macro-F1 and class failures. A08/A09 are historical holdouts. Keep their published results separate. New research uses training-only spatial filters and normalization. A claim about online performance requires separate evidence.
