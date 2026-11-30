@@ -1,5 +1,7 @@
 # Manuscript and publication path
 
+The presentation holdout comparison is now complete for all three frozen decoders. See ../handoff/presentation/metrics.json for A08/A09 and pooled scores. Build the separate landscape supplement with python paper/build_supplement.py. It tabulates the training design, model inventory, validation search, participant-level per-class F1 and historical confusion matrices. The supplied bioprinting documents were used for organizational ideas only. All reported measurements come from this EEG project.
+
 Open motor_imagery_draft.pdf for the two-column review copy. Edit manuscript.xml and run python paper/build.py from the repository root to regenerate the PDF and IEEEtran conference source. The PDF uses ReportLab; the editable .tex can be compiled with IEEEtran in the target venue environment. Add author names, order, affiliations, acknowledgments, funding, data-use declarations and corresponding author after team review.
 
 The builder recomputes macro-F1 from trial predictions and verifies labels and source IDs across paired folds. A matched EEGNet column is emitted only when all seven outer metrics exist. Review the prose and methods before submission whenever a model column changes.

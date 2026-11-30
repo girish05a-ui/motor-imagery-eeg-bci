@@ -1,5 +1,5 @@
 <paper>
-<title>Four-Class Motor Imagery Across Participants: Spatial Filtering and Recurrent Readout on BCI Competition IV-2a</title>
+<title>Four-Class Motor Imagery Across Participants: Evaluating CSP-LDA, EEGNet and Recurrent Decoders for Command Replay</title>
 <column>
 <h>Abstract</h>
 <p>A decoder can achieve a reasonable aggregate score while rarely producing a command for a particular user. We examined this failure in four-class motor-imagery EEG with paired leave-one-participant-out evaluation on seven development participants. We compared one-versus-rest common spatial patterns with shrinkage linear discriminant analysis (CSP-LDA) against compact convolutional recurrent networks. Across 2,016 trials, mean participant macro-F1 was {csp} for CSP-LDA, 0.2495 for the final-state CNN-LSTM and 0.2833 for a parameter-matched temporal-mean readout. The change improved five of seven folds, yet both readouts correctly identified only 70 of 504 feet trials. These exploratory results motivate reporting class coverage alongside average decoding performance in simulated command interfaces.</p>
@@ -23,7 +23,7 @@
 <p>Among 504 true feet trials, recall was 13.9% for both 16-unit readouts. The temporal-mean model predicted left hand 164 times and right hand 124 times on A05, with zero feet or tongue predictions. On A06 it predicted tongue on 270 of 288 trials. In the proposed command map, A05 would receive no forward or stop/select commands from that decoder on these trials. This is an implication of the mapping, not a measured control outcome.</p>
 <p>CSP-LDA correctly recovered 144 of 504 feet trials (28.6%), versus 70 for the temporal-mean CNN-LSTM. Right-hand recall favored the temporal-mean model (261 versus 222 correct). Across the 2,016 outer predictions, accuracy was 35.27% for CSP-LDA and 33.93% for temporal averaging.</p>
 <h>Historical holdout</h>
-<p>On the original A08/A09 holdout, selected EEGNet achieved pooled macro-F1 0.5529 and accuracy 0.5608. The original and width-tuned CNN-LSTMs achieved pooled macro-F1 0.3903 and 0.3524. These two participants and the training allocation differ from Table I. We report these scores separately.</p>
+<p>On A08/A09, pooled accuracy and macro-F1 were 0.5608 and 0.5529 for EEGNet, 0.4080 and 0.3609 for CSP-LDA, and 0.3611 and 0.3524 for the validation-selected CNN-LSTM. EEGNet had the highest macro-F1 on each participant. CSP-LDA and the recurrent model changed order between participants. These three frozen decoders form the replay package. The original 16-unit CNN-LSTM had historical macro-F1 0.3903; the recurrent model used in the demonstration was selected by development validation before comparing holdout scores.</p>
 </column>
 <column>
 <h>V. Discussion and limitations</h>
@@ -39,5 +39,23 @@
 <ref>[4] V. Jayaram and A. Barachant, MOABB: trustworthy algorithm benchmarking for BCIs, J. Neural Eng., 2018. doi:10.1088/1741-2552/aadea0.</ref>
 <ref>[5] W. Zhao et al., CTNet, Sci. Rep., 2024. doi:10.1038/s41598-024-71118-7.</ref>
 <ref>[6] W. Liao et al., Advancing BCI with a transformer-based model for motor imagery classification, Sci. Rep., 2025. doi:10.1038/s41598-025-06364-4.</ref>
+</column>
+<column>
+<h>Appendix A. Evidence by study design</h>
+<p>Ramoser et al. [2] used common spatial patterns to separate imagined hand movements. Our baseline extends the discriminant to four one-versus-rest problems and freezes all eight selected spatial filters before inference. Lawhern et al. [3] motivate compact temporal and spatial convolutions for limited EEG training sets. Here we use the project implementation with 2,932 trainable parameters. MOABB [4] emphasizes consistent preprocessing and splits. Our paired design applies that principle by preserving exact trial IDs across model families.</p>
+<p>The cross-subject transformer studies [5,6] establish that unseen-person performance is already an active research question. We focus on paired evidence of class loss and on whether a lightweight decoder’s validation advantage survives a change of participant. Published accuracies obtained using other windows, sessions or subject assignments are context rather than numerical baselines for this experiment.</p>
+<h>Appendix B. Model selection and reproducibility</h>
+<p>Development used only the T sessions. The original split reserved all 576 trials from A08 and A09. The other seven participants contributed 2,016 trials split by participant and class into 1,512 training and 504 validation examples. Validation macro-F1 selected checkpoints, with validation loss breaking ties. Neural experiments used seed 42. The CSP specification had no search over components. In the paired analysis the same subject never supplied both fitting and outer evaluation trials within a fold.</p>
+<p>The seven one-change recurrent tuning variants altered CNN width, LSTM width (32 or 64), output dropout, learning rate, recurrent depth or batch size. Increasing LSTM width from 16 to 64 improved original validation macro-F1 from 0.4539 to 0.5049, while pooled historical holdout macro-F1 decreased from 0.3903 to 0.3524. The supplementary catalog gives the selected epoch and validation scores for every candidate.</p>
+</column>
+<column>
+<h>Appendix C. Simulation and scoring</h>
+<p>The holdout confusion matrices reveal a command bias obscured by accuracy. CSP-LDA generated the tongue command on 433 of 576 trials, including 108 of 144 left-hand trials. It correctly decoded 139 tongue trials but only 13 left-hand trials. EEGNet corrected 145 trials on which CSP-LDA erred; CSP-LDA correctly decoded 57 trials missed by EEGNet. All three decoders erred on the same 160 trials. These are paired descriptive counts from two people.</p>
+<p>The command stream contains one event per archived held-out trial with its source index, participant and three frozen model predictions. The scoring file separately stores the target labels. An interface may replay the predictions or call the Python inference adapter on a cue-aligned four-second epoch in volts. The adapter checks channel order and shape, repeats the training filter and crop, applies the frozen channel statistics, and returns model-specific class IDs. The demonstration maps left and right hand to lateral motion, feet to forward and tongue to stop/select.</p>
+<p>The reported accuracy is the fraction of raw decisions matching the trial labels before smoothing. A display should identify the model and evaluation cohort and retain a separate log of any smoothed actions. Time required to acquire the window and hardware inference time are distinct. The present study reports offline results; it contains no online latency measurements or participant interaction experiment.</p>
+<h>Data and code availability</h>
+<p>The public EEG data are described in [1]. The project repository is github.com/girish05a-ui/motor-imagery-eeg-bci, branch eegnet-cross-subject-baseline. The repository includes source, fold manifests, training histories, checkpoints, fold predictions, and replay scores. The large derived cross-subject signal archive is stored locally and can be regenerated using the supplied preprocessing and split scripts with the required source data. Supplementary tables are generated from the prediction files.</p>
+<h>Publication scope</h>
+<p>This is a secondary analysis of public, previously recorded EEG. Broad deployment claims require additional participants, repeated-seed estimates and an independent evaluation after freezing the pipeline. Authors must confirm contributor order, affiliations, funding, conflicts, data-use conditions and applicable ethics statements before submitting. No new human recordings or clinical outcomes are reported here.</p>
 </column>
 </paper>
