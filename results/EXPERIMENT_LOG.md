@@ -284,3 +284,27 @@
 - 2026-11-30 19:48 development folds: Starting eegnet A03 using original fold manifest.
 - 2026-11-30 presentation and publication revision. Reviewed the supplied 50-page bioprinting manuscript and 47-page landscape supplement as structural references. Located existing frozen CSP replay weights and all seven fold models via git ls-files. Extracted identical CSP functions into src/models/csp_lda.py, linked from README, and added src/evaluate_csp_lda.py for frozen A08/A09 evaluation plus three-model replay records. Historical neural predictions are reused. src/replay_trial.py also supports the validation-selected CNN-LSTM checkpoint. Matched EEGNet process was already running; no duplicate was launched.
 - Presentation verification: python -m src.evaluate_csp_lda succeeded. CSP frozen model SHA-256 9b6096a2055ab7262cbf3e5028c4dacc9fd419bcd7654c7c055d7c642fcff66c. A08 accuracy/F1 0.402778/0.345708; A09 0.413194/0.371180; pooled 0.407986/0.360889. Three predictions per trial exported to handoff/presentation. Raw-epoch replay matched all three archived decisions on A08T and A09T trial 0; python -m pytest -q tests/test_replay_handoff.py passed. Updated paper/manuscript.xml, added paper/build_supplement.py and regenerated both manuscript formats plus the landscape supplement.
+
+- 2026-11-30 21:05 development folds: eegnet A03 accuracy 0.538194, macro-F1 0.540214.
+
+- 2026-11-30 21:05 development folds: Starting eegnet A04 using original fold manifest.
+
+- 2026-12-09 repository audit: git status -sb showed no pending source files. Removed the zero-byte results/cross_subject_generation.out.log after checking its length. Preserved local data, training logs and partial EEGNet fold artifacts. Manuscript and supplement remain drafts.
+
+- 2026-12-09 20:02 development folds: Starting eegnet A04 using original fold manifest.
+
+- 2026-12-09 20:37 development folds: eegnet A04 accuracy 0.326389, macro-F1 0.247097.
+
+- 2026-12-09 20:37 development folds: Starting eegnet A05 using original fold manifest.
+
+- 2026-12-09 21:34 development folds: eegnet A05 accuracy 0.270833, macro-F1 0.191597.
+
+- 2026-12-09 21:34 development folds: Starting eegnet A06 using original fold manifest.
+
+- 2026-12-09 21:51 development folds: eegnet A06 accuracy 0.302083, macro-F1 0.253135.
+
+- 2026-12-09 21:51 development folds: Starting eegnet A07 using original fold manifest.
+
+- 2026-12-09 22:11 development folds: eegnet A07 accuracy 0.260417, macro-F1 0.243482.
+
+- 2026-12-09 completed python -m src.paired_benchmark eegnet. Verified 7 manifests, 288 predictions per fold, contiguous histories, checkpoints and recomputed accuracy/macro-F1. Mean participant macro-F1 0.307137.
