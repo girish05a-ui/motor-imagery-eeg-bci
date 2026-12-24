@@ -35,3 +35,4 @@ Desktop.ini
 /data/raw/*.zip
 # Generated reports — keep locally, exclude from Git
 /outputs/reports/
+/.demo-tools/

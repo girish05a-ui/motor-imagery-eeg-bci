@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Motor imagery • Warehouse lab</title>
+<style>
+*{box-sizing:border-box}body{background:#08121e;color:#eef6ff;font:16px system-ui;margin:2vh auto;width:min(96%,1440px)}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font-size:28px;letter-spacing:-1px;margin:0}small,footer{color:#abc2d8;font-size:14px}
+button,select{background:#19304a;color:white;border:1px solid #36516b;padding:10px 15px;font:inherit;border-radius:8px;cursor:pointer}
+#next{background:#65efca;color:#072726;font-weight:bold}button:disabled{opacity:.48}
+section{border:1px solid #253c52;background:#101f31;border-radius:14px;margin:12px 0;padding:12px 18px}
+canvas{display:block;width:100%}#wave{height:clamp(105px,16vh,190px)}#world{height:clamp(215px,36vh,470px);border-radius:12px}
+#cards{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px;margin:8px 0}
+article{background:#122337;border-top:3px solid var(--accent);padding:9px;border-radius:6px}
+strong{display:block;font-size:19px;margin:3px}#status{color:#73efd0}footer{text-align:center;margin:10px}#cue{font-size:19px}
+
+#steps{display:flex;gap:4px;margin:10px 0 0}
+#steps span{flex:1;padding:7px 0;text-align:center;background:#152a40;color:#b9cfe2;border-radius:5px;font-size:14px}
+#steps .active{background:#65efca;color:#092437;font-weight:700}
+#trace{padding:3px 8px;font-size:14px}
+section{margin:7px 0}#wave{height:13vh}#world{height:39vh}
+@media(max-height:780px){footer{margin:4px}article{padding:4px}body{margin:6px auto}section{padding:6px 12px}}
+</style>
+<header><h1>Motor imagery <span style="color:#72e6cf">/</span> Warehouse lab</h1>
+<nav><select id="person" aria-label="Participant"><option>A08</option><option>A09</option></select><button id="next">Random trial</button><button id="repeat" disabled>Replay</button><button id="auto">Auto play</button><button id="view">Top view</button></nav></header>
+<div id="steps"><span>Record · 22 × 1000</span><span>Filter · 8–30 Hz</span><span>Crop · 750 samples</span><span>Normalize · train stats</span><span>Decode · 3 models</span><span>Move</span><span>Score</span></div>
+<section><div class="row"><b id="status" role="status">Loading 3D scene…</b><small>250 Hz　<select id="trace" aria-label="Signal stage"><option>Raw · µV</option><option>Filtered · µV</option><option>Window · µV</option><option>Normalized · z</option></select></small></div>
+<canvas id="wave"></canvas>
+<div class="row"><small>0 s</small><small>Shaded interval · 0.5–3.5 s used for classification</small><small>4 s</small></div></section>
+<div class="row" style="margin-bottom:9px"><b id="cue">Recorded cue hidden</b><small id="timing">Frozen models · A01–A07 development</small></div>
+<canvas id="world"></canvas><div id="cards"></div>
+<footer>Left hand → Left　 •　 Right hand → Right　 •　 Both feet → Forward　 •　 Tongue → Stop (amber brake)</footer>
+<footer>Offline replay · Each robot starts at center. Accuracy is from all 288 trials of the selected participant.</footer>
+<script type="module" src="/scene.js"></script></html>

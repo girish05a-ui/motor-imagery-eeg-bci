@@ -11,7 +11,7 @@ REPO = Path(__file__).resolve().parents[1]
 HANDOFF = REPO / "handoff"
 
 
-def replay(epoch_volts, channel_names, include_cnn_lstm=False):
+def replay(epoch_volts, channel_names, include_cnn_lstm=False, *, stages=None):
     spec = json.loads((HANDOFF/"contract.json").read_text())
     if list(channel_names) != spec["channels"]:
         raise ValueError("Channel order differs from the training archive")
@@ -19,8 +19,11 @@ def replay(epoch_volts, channel_names, include_cnn_lstm=False):
     if x.shape != (22,1000) or not np.isfinite(x).all():
         raise ValueError("Expected one finite 22 x 1000 EEG epoch in volts")
     b,a = butter(4,[8,30],btype="bandpass",fs=250)
-    v = filtfilt(b,a,x,axis=-1).astype(np.float32)[:,125:875]
+    filtered = filtfilt(b,a,x,axis=-1).astype(np.float32)
+    v = filtered[:,125:875]
     v = (v-np.asarray(spec["mean"],np.float32)[:,None])/np.asarray(spec["std"],np.float32)[:,None]
+    if stages is not None:
+        stages.update(filtered=filtered, normalized=v)
     model = EEGNet().eval()
     ck = torch.load(REPO/"results/selected_eegnet_baseline/model_weights.pt",map_location="cpu",weights_only=True)
     model.load_state_dict(ck["model_state_dict"])
