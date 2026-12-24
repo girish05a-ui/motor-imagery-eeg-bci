@@ -17,7 +17,11 @@ strong{display:block;font-size:19px;margin:3px}#status{color:#73efd0}footer{text
 #trace{padding:3px 8px;font-size:14px}
 section{margin:7px 0}#wave{height:13vh}#world{height:39vh}
 @media(max-height:780px){footer{margin:4px}article{padding:4px}body{margin:6px auto}section{padding:6px 12px}}
+.pages:not([hidden]){display:flex;gap:22px;border-bottom:1px solid #324960;margin-bottom:12px;justify-content:flex-start}
+.pages a{color:#bcd0e4;text-decoration:none;padding:6px 2px 9px;font-weight:600;border-bottom:3px solid transparent}
+.pages a:hover,.pages a[aria-current]{color:#65efca;border-color:#65efca}
 </style>
+<nav class="pages" aria-label="Project pages"><a href="/" aria-current="page">Simulation</a><a href="/dashboard">Dashboard</a></nav>
 <header><h1>Motor imagery <span style="color:#72e6cf">/</span> Warehouse lab</h1>
 <nav><select id="person" aria-label="Participant"><option>A08</option><option>A09</option></select><button id="next">Random trial</button><button id="repeat" disabled>Replay</button><button id="auto">Auto play</button><button id="view">Top view</button></nav></header>
 <div id="steps"><span>Record · 22 × 1000</span><span>Filter · 8–30 Hz</span><span>Crop · 750 samples</span><span>Normalize · train stats</span><span>Decode · 3 models</span><span>Move</span><span>Score</span></div>

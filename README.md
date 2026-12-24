@@ -23,7 +23,7 @@ py -3.10 -m venv .venv
 .\.venv\Scripts\python.exe -m src.robot_demo
 ```
 
-Already cloned? From a clean checkout run `git fetch origin` and `git switch phase-2-warehouse`, then start at the LFS pull above. Keep the terminal running. Open [the warehouse](http://127.0.0.1:8765/) and [the dashboard](http://127.0.0.1:8765/dashboard) in separate tabs. Stop the server with Ctrl+C. For later sessions run just the last command from the repository root.
+Already cloned? From a clean checkout run `git fetch origin` and `git switch phase-2-warehouse`, then start at the LFS pull above. Keep the terminal running. Open [the warehouse](http://127.0.0.1:8765/) and [the dashboard](http://127.0.0.1:8765/dashboard) using the Simulation and Dashboard links at the top of either page. Stop the server with Ctrl+C. For later sessions run just the last command from the repository root.
 
 1. Choose A08 or A09 and press **Random trial**. Watch the three displayed EEG channels and highlighted pipeline stages. Inference uses all 22 channels before the paced animation.
 2. Compare robot movements before the cue appears. Use **Replay** to repeat inference, **Top view** to cycle cameras and the trace menu to inspect intermediate signals. Accuracy below each model covers all 288 trials of that participant.
