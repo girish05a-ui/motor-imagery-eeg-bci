@@ -41,7 +41,10 @@ def decode(subject, index):
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         try:
-            if self.path in ("/", "/three.module.min.js", "/scene.js", "/warehouse.js"):
+            if self.path == "/dashboard":
+                body = (HANDOFF / "presentation/dashboard.html").read_bytes()
+                mime = "text/html"
+            elif self.path in ("/", "/three.module.min.js", "/scene.js", "/warehouse.js"):
                 path = REPO / "phase2" / (self.path[1:] or "index.html")
                 body = path.read_bytes()
                 mime = "text/html" if self.path == "/" else "text/javascript"

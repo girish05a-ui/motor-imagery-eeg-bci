@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motor imagery | Model comparison</title>
+<style>
+*{box-sizing:border-box}body{margin:32px auto;width:min(94%,1200px);background:#0a1625;color:#eef6ff;font:16px/1.45 system-ui}
+header,.line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1{font-size:clamp(27px,4vw,44px);letter-spacing:-1.5px;margin:4px 0}h2{font-size:19px;margin:0 0 10px}
+small,footer{color:#aec6db;font-size:14px}select,button{font:inherit;color:inherit;border:1px solid #496580;background:#142940;border-radius:7px;padding:7px;cursor:pointer}
+section{display:grid;grid-template-columns:1fr 1fr;gap:15px}article{padding:20px;background:#112339;border:1px solid #233f58;border-radius:14px;min-width:0}
+#finding{border-left:4px solid #64ebc8;padding:8px 15px;background:#133143}
+.track{height:14px;background:#223952;border-radius:3px;margin:6px 0 14px;overflow:hidden}
+.fill{height:100%}table{width:100%;text-align:center;border-spacing:4px;font-size:14px}th{font-weight:500;color:#c4d6e7}td{padding:9px 0;border-radius:4px;font-weight:650}
+.group{display:flex;gap:6px;align-items:end;height:138px;border-bottom:1px solid #607a94}
+.column{flex:1;position:relative;text-align:center;color:#081727;font-weight:bold;font-size:13px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0;font-size:14px}
+footer{margin:17px 0}label{font-size:14px}#detail{min-height:46px}
+@media(max-width:800px){section{grid-template-columns:1fr}article{padding:12px}table{font-size:12px}.column{font-size:11px}}
+</style>
+<header><div><small>RECORDED EEG　 /　 HELD-OUT TEST</small><h1>Which model transfers best?</h1></div>
+<label>Test group <select id="group"><option value="pooled">A08 + A09</option><option>A08</option><option>A09</option></select></label></header>
+<div id="finding" aria-live="polite"></div><div id="legend" class="legend"></div>
+<section>
+<article><div class="line"><h2>Overall performance</h2><select id="metric" aria-label="Overall metric"><option value="accuracy">Accuracy</option><option value="macro_f1">Macro-F1</option></select></div><div id="bars"></div><small id="explain"></small></article>
+<article><h2>Transfer across participants</h2><div id="people"></div><small>Same metric as the overall chart. Each person contributed 288 trials.</small></article>
+<article><div class="line"><h2>By imagined movement</h2><select id="measure" aria-label="Class metric"><option value="f1">F1</option><option value="precision">Precision</option><option value="recall">Recall</option></select></div><div id="classes"></div><small>Rows use the selected test group. Color intensity follows the score from 0 to 1.</small></article>
+<article><div class="line"><h2>Where errors occur</h2><select id="model" aria-label="Confusion matrix model"></select></div>
+<small>Rows = recorded cue. Columns = prediction.</small><div id="matrix"></div>
+<label><input id="percent" type="checkbox"> Show percentage within each cue</label><p id="detail"></p></article>
+</section>
+<footer>A01–A07 development · No participant-specific calibration · CNN + LSTM uses the validation-selected 64-unit checkpoint. Only two people were tested. Rankings describe this split. Source: handoff/presentation/metrics.json.</footer>
+<script>
+const data={"csp_lda": {"pooled": {"accuracy": 0.4079861111111111, "macro_f1": 0.3608885777188453, "per_class": {"0": {"precision": 1.0, "recall": 0.09027777777777778, "f1": 0.16560509554140126, "support": 144}, "1": {"precision": 0.75, "recall": 0.2916666666666667, "f1": 0.42, "support": 144}, "2": {"precision": 0.5540540540540541, "recall": 0.2847222222222222, "f1": 0.3761467889908257, "support": 144}, "3": {"precision": 0.3210161662817552, "recall": 0.9652777777777778, "f1": 0.48180242634315423, "support": 144}}, "confusion_matrix": [[13, 10, 13, 108], [0, 42, 16, 86], [0, 3, 41, 100], [0, 1, 4, 139]]}, "A08": {"accuracy": 0.4027777777777778, "macro_f1": 0.3457084951041438, "per_class": {"0": {"precision": 1.0, "recall": 0.013888888888888888, "f1": 0.0273972602739726, "support": 72}, "1": {"precision": 0.8888888888888888, "recall": 0.3333333333333333, "f1": 0.48484848484848486, "support": 72}, "2": {"precision": 0.5348837209302325, "recall": 0.3194444444444444, "f1": 0.4, "support": 72}, "3": {"precision": 0.31336405529953915, "recall": 0.9444444444444444, "f1": 0.47058823529411764, "support": 72}}, "confusion_matrix": [[1, 0, 5, 66], [0, 24, 12, 36], [0, 2, 23, 47], [0, 1, 3, 68]]}, "A09": {"accuracy": 0.4131944444444444, "macro_f1": 0.37118001198524847, "per_class": {"0": {"precision": 1.0, "recall": 0.16666666666666666, "f1": 0.2857142857142857, "support": 72}, "1": {"precision": 0.6206896551724138, "recall": 0.25, "f1": 0.3564356435643564, "support": 72}, "2": {"precision": 0.5806451612903226, "recall": 0.25, "f1": 0.34951456310679613, "support": 72}, "3": {"precision": 0.3287037037037037, "recall": 0.9861111111111112, "f1": 0.4930555555555556, "support": 72}}, "confusion_matrix": [[12, 10, 8, 42], [0, 18, 4, 50], [0, 1, 18, 53], [0, 0, 1, 71]]}}, "eegnet": {"pooled": {"accuracy": 0.5607638888888888, "macro_f1": 0.5528697999655499, "per_class": {"0": {"precision": 0.8607594936708861, "recall": 0.4722222222222222, "f1": 0.6098654708520179, "support": 144}, "1": {"precision": 0.6376811594202898, "recall": 0.6111111111111112, "f1": 0.624113475177305, "support": 144}, "2": {"precision": 0.45544554455445546, "recall": 0.3194444444444444, "f1": 0.37551020408163266, "support": 144}, "3": {"precision": 0.4689922480620155, "recall": 0.8402777777777778, "f1": 0.6019900497512438, "support": 144}}, "confusion_matrix": [[68, 16, 19, 41], [1, 88, 20, 35], [9, 28, 46, 61], [1, 6, 16, 121]]}, "A08": {"accuracy": 0.6076388888888888, "macro_f1": 0.5934380906997541, "per_class": {"0": {"precision": 0.8085106382978723, "recall": 0.5277777777777778, "f1": 0.6386554621848739, "support": 72}, "1": {"precision": 0.6666666666666666, "recall": 0.7777777777777778, "f1": 0.717948717948718, "support": 72}, "2": {"precision": 0.5, "recall": 0.3055555555555556, "f1": 0.3793103448275862, "support": 72}, "3": {"precision": 0.5221238938053098, "recall": 0.8194444444444444, "f1": 0.6378378378378379, "support": 72}}, "confusion_matrix": [[38, 2, 9, 23], [0, 56, 5, 11], [8, 22, 22, 20], [1, 4, 8, 59]]}, "A09": {"accuracy": 0.5138888888888888, "macro_f1": 0.5070952948859926, "per_class": {"0": {"precision": 0.9375, "recall": 0.4166666666666667, "f1": 0.5769230769230769, "support": 72}, "1": {"precision": 0.5925925925925926, "recall": 0.4444444444444444, "f1": 0.5079365079365079, "support": 72}, "2": {"precision": 0.42105263157894735, "recall": 0.3333333333333333, "f1": 0.37209302325581395, "support": 72}, "3": {"precision": 0.42758620689655175, "recall": 0.8611111111111112, "f1": 0.5714285714285714, "support": 72}}, "confusion_matrix": [[30, 14, 10, 18], [1, 32, 15, 24], [1, 6, 24, 41], [0, 2, 8, 62]]}}, "cnn_lstm": {"pooled": {"accuracy": 0.3611111111111111, "macro_f1": 0.35241023863314885, "per_class": {"0": {"precision": 0.4878048780487805, "recall": 0.1388888888888889, "f1": 0.21621621621621623, "support": 144}, "1": {"precision": 0.5819672131147541, "recall": 0.4930555555555556, "f1": 0.5338345864661654, "support": 144}, "2": {"precision": 0.25139664804469275, "recall": 0.3125, "f1": 0.2786377708978328, "support": 144}, "3": {"precision": 0.3076923076923077, "recall": 0.5, "f1": 0.38095238095238093, "support": 144}}, "confusion_matrix": [[20, 22, 38, 64], [6, 71, 39, 28], [10, 19, 45, 70], [5, 10, 57, 72]]}, "A08": {"accuracy": 0.3993055555555556, "macro_f1": 0.39582129575762853, "per_class": {"0": {"precision": 0.6190476190476191, "recall": 0.18055555555555555, "f1": 0.27956989247311825, "support": 72}, "1": {"precision": 0.6896551724137931, "recall": 0.5555555555555556, "f1": 0.6153846153846154, "support": 72}, "2": {"precision": 0.3055555555555556, "recall": 0.3055555555555556, "f1": 0.3055555555555556, "support": 72}, "3": {"precision": 0.291970802919708, "recall": 0.5555555555555556, "f1": 0.3827751196172249, "support": 72}}, "confusion_matrix": [[13, 3, 9, 47], [1, 40, 15, 16], [7, 9, 22, 34], [0, 6, 26, 40]]}, "A09": {"accuracy": 0.3229166666666667, "macro_f1": 0.31093443276504734, "per_class": {"0": {"precision": 0.35, "recall": 0.09722222222222222, "f1": 0.15217391304347827, "support": 72}, "1": {"precision": 0.484375, "recall": 0.4305555555555556, "f1": 0.45588235294117646, "support": 72}, "2": {"precision": 0.21495327102803738, "recall": 0.3194444444444444, "f1": 0.2569832402234637, "support": 72}, "3": {"precision": 0.32989690721649484, "recall": 0.4444444444444444, "f1": 0.378698224852071, "support": 72}}, "confusion_matrix": [[7, 19, 29, 17], [5, 31, 24, 12], [3, 10, 23, 36], [5, 4, 31, 32]]}}};
+const keys=['csp_lda','eegnet','cnn_lstm'],names=['CSP + LDA','EEGNet','CNN + LSTM'];
+const colors=['#77c7ff','#65efca','#c9aeff'],labels=['Left','Right','Feet','Tongue'];
+const el=id=>document.getElementById(id);
+const pct=v=>(100*v).toFixed(2)+'%';
+const format=(v,m)=>m==='accuracy'?pct(v):v.toFixed(4);
+el('legend').innerHTML=names.map((n,i)=>`<b style="color:${colors[i]}">● ${n}</b>`).join('');
+el('model').innerHTML=keys.map((k,i)=>`<option value="${k}">${names[i]}</option>`).join('');
+el('model').value='eegnet';
+function table(columns,rows){
+  return '<table><thead><tr><th></th>'+columns.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr><th>'+labels[i]+'</th>'+r.join('')+'</tr>').join('')+'</tbody></table>';
+}
+function render(){
+  const group=el('group').value,metric=el('metric').value,measure=el('measure').value;
+  const scores=keys.map(k=>data[k][group]);
+  const order=[0,1,2].sort((a,b)=>scores[b][metric]-scores[a][metric]);
+  const best=order[0],leader=scores[best];
+  const count=leader.confusion_matrix.flat().reduce((a,b)=>a+b);
+  el('finding').textContent=names[best]+' leads on '+el('metric').selectedOptions[0].text+' across '+count+' trials. Accuracy '+pct(leader.accuracy)+' · Macro-F1 '+leader.macro_f1.toFixed(4)+'.';
+  el('bars').innerHTML=scores.map((s,i)=>`<div class="line">${names[i]}<b>${format(s[metric],metric)}</b></div><div class="track"><div class="fill" style="width:${100*s[metric]}%;background:${colors[i]}"></div></div>`).join('');
+  el('explain').textContent=metric==='accuracy'?'Fraction of trials predicted correctly. Uniform guessing averages 25% across four balanced classes.':'Mean of four class F1 scores. Each movement has equal weight.';
+  el('people').innerHTML='<div class="group">'+['A08','A09'].map(p=>keys.map((k,i)=>{
+    const v=data[k][p][metric];
+    return `<div class="column" style="height:${100*v}%;background:${colors[i]}">${format(v,metric)}</div>`;
+  }).join('')).join('')+'</div><div style="display:flex;justify-content:space-around;margin:8px"><b>A08</b><b>A09</b></div>';
+  el('classes').innerHTML=table(names,labels.map((_,r)=>scores.map(s=>{
+    const v=s.per_class[r][measure];
+    return `<td style="background:rgba(42,159,146,${v})">${v.toFixed(3)}</td>`;
+  })));
+  const matrix=data[el('model').value][group].confusion_matrix;
+  let worst=0,message='';
+  el('matrix').innerHTML=table(labels,matrix.map((row,r)=>row.map((n,c)=>{
+    const v=n/row.reduce((a,b)=>a+b);
+    if(r!==c&&n>worst){worst=n;message=labels[r]+' → '+labels[c]+': '+n+' trials';}
+    return `<td style="background:rgba(${r===c?'22,142,124':'176,70,50'},${.12+.88*v})">${el('percent').checked?pct(v):n}</td>`;
+  })));
+  el('detail').textContent='Most frequent error · '+message;
+}
+document.querySelectorAll('select,input').forEach(control=>control.onchange=render);
+render();
+</script></html>
