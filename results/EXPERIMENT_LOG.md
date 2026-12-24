@@ -308,3 +308,4 @@
 - 2026-12-09 22:11 development folds: eegnet A07 accuracy 0.260417, macro-F1 0.243482.
 
 - 2026-12-09 completed python -m src.paired_benchmark eegnet. Verified 7 manifests, 288 predictions per fold, contiguous histories, checkpoints and recomputed accuracy/macro-F1. Mean participant macro-F1 0.307137.
+2026-12-24 | Team handoff. Fresh depth-one clone of phase-2-warehouse and git lfs pull for A08T/A09T_epochs fetched 11976827 and 12031594 bytes. python -m pytest -q tests/test_replay_handoff.py tests/test_robot_demo.py passed 2 in 17.45s with existing Python 3.10 environment. Replaced README.md, archived handoff/legacy-preprocessing.md, recorded requirements-replay.txt. python handoff/presentation/build_dashboard.py generated dashboard.html from dashboard.template.html and metrics.json. node .demo-tools/checkdash.cjs verified all nine matrices in Edge and saved dashboard.png.
