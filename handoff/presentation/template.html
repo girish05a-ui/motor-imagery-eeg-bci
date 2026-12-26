@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motor imagery | Robot replay</title>
+<style>
+*{box-sizing:border-box}body{background:#091524;color:#edf6ff;font:17px system-ui;margin:5vh auto;width:min(94%,1200px)}
+small,footer{color:#abc2d4}header,nav,section{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between}h1{letter-spacing:-2px;margin:6px 0 20px;font-size:clamp(30px,4vw,54px)}
+button,select{font:inherit;color:inherit;background:#193249;border:1px solid #41627b;padding:10px 18px;border-radius:8px;cursor:pointer}
+button:hover{border-color:white}#next{background:#6de7ce;color:#072126;font-weight:bold}
+article{flex:1;min-width:265px;background:#10243a;border:1px solid #27435a;border-radius:16px;padding:20px;overflow:hidden}
+h2{margin:0;font-size:22px}.arena{height:235px;perspective:550px;display:grid;place-items:center;overflow:hidden}
+.floor{width:235px;height:235px;background:linear-gradient(#36566f 1px,transparent 1px),linear-gradient(90deg,#36566f 1px,transparent 1px),#142e46;background-size:47px 47px;transform:rotateX(57deg);transform-style:preserve-3d;display:grid;place-items:center}
+.bot{width:42px;height:42px;background:var(--ink);border-radius:12px;box-shadow:0 6px #46728a,0 12px #28455a,0 18px 10px #061829;transform:translateZ(18px);transition:transform .8s ease}
+.bot:before{content:"";position:absolute;inset:5px 6px 21px;background:radial-gradient(circle at 28% 50%,white 2px,transparent 3px),radial-gradient(circle at 72% 50%,white 2px,transparent 3px),#061829;border-radius:7px}
+.stop{outline:5px double #ffc270;outline-offset:7px}strong{display:block;font-size:21px;margin-bottom:10px}#cue{margin:24px 0 6px;font-size:23px}#info{display:block;margin-bottom:18px}footer{margin-top:22px;line-height:1.7;font-size:15px}
+</style>
+<header><small>RECORDED EEG &nbsp; / &nbsp; OFFLINE REPLAY</small><small>Training and validation · A01–A07</small></header>
+<h1>One trial, three robots</h1>
+<nav><select id="subject" aria-label="Test participant"><option value="">A08 + A09</option><option>A08</option><option>A09</option></select>
+<button id="next">Next trial →</button><button id="play">Auto play</button><button id="reset">Reset</button></nav>
+<h2 id="cue" aria-live="polite"></h2><small id="info"></small><section id="cards"></section>
+<footer>Left hand → Left &nbsp; · &nbsp; Right hand → Right &nbsp; · &nbsp; Both feet → Forward &nbsp; · &nbsp; Tongue → Stop (amber ring)<br>
+Each robot starts at center. Movement follows its saved prediction. Accuracy covers every trial in the selected test group.</footer>
+<script>
+const trials=/*TRIALS*/;
+const labels=['Left hand','Right hand','Both feet','Tongue'];
+const actions=['Left','Right','Forward','Stop'];
+const moves=['-94px,0','94px,0','0,-94px','0,0'];
+const names=['CSP + LDA','EEGNet','CNN + LSTM'];
+const el=id=>document.getElementById(id);
+let pool, queue, timer;
+function pause(){
+  clearInterval(timer);
+  timer=null;
+  el('play').textContent='Auto play';
+}
+function resetDemo(){
+  pause();
+  pool=trials.filter(t=>!el('subject').value || t[1]===el('subject').value);
+  queue=pool.slice();
+  el('cue').textContent='Ready for a random trial';
+  el('info').textContent=pool.length+' trials · Sampling without replacement';
+  el('cards').innerHTML=names.map((name,i)=>{
+    const hits=pool.filter(t=>t[i+3]===t[2]).length;
+    return `<article><h2>${name}</h2><div class="arena"><div class="floor"><div class="bot" style="--ink:${['#88bfff','#6de7ce','#ceb0ff'][i]}"></div></div></div><strong>Waiting</strong><small>Accuracy ${(100*hits/pool.length).toFixed(2)}% · ${hits}/${pool.length}</small></article>`;
+  }).join('');
+  el('next').disabled=el('play').disabled=false;
+}
+function advance(){
+  if(!queue.length)return;
+  const [id,person,truth,...outputs]=queue.splice(Math.floor(Math.random()*queue.length),1)[0];
+  el('cue').textContent='Recorded cue · '+labels[truth]+' → '+actions[truth];
+  el('info').textContent=person+' · Source ID '+id+' · Trial '+(pool.length-queue.length)+' of '+pool.length;
+  document.querySelectorAll('article').forEach((card,i)=>{
+    const prediction=outputs[i];
+    const bot=card.querySelector('.bot');
+    bot.style.transition='none';
+    bot.style.transform='translateZ(18px)';
+    bot.classList.toggle('stop',prediction===3);
+    void bot.offsetWidth;
+    bot.style.transition='';
+    bot.style.transform='translate('+moves[prediction]+') translateZ(18px)';
+    const result=card.querySelector('strong');
+    result.textContent=actions[prediction]+(prediction===truth?' · Correct':' · Incorrect');
+    result.style.color=prediction===truth?'#6de7ce':'#ffab9f';
+  });
+  if(!queue.length){pause();el('next').disabled=el('play').disabled=true}
+}
+el('subject').onchange=el('reset').onclick=resetDemo;
+el('next').onclick=advance;
+el('play').onclick=()=>{
+  if(timer)return pause();
+  timer=setInterval(advance,4000);
+  el('play').textContent='Pause';
+  advance();
+};
+resetDemo();
+</script></html>

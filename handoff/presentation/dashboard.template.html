@@ -14,7 +14,11 @@ section{display:grid;grid-template-columns:1fr 1fr;gap:15px}article{padding:20px
 .legend{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0;font-size:14px}
 footer{margin:17px 0}label{font-size:14px}#detail{min-height:46px}
 @media(max-width:800px){section{grid-template-columns:1fr}article{padding:12px}table{font-size:12px}.column{font-size:11px}}
+.pages:not([hidden]){display:flex;gap:22px;border-bottom:1px solid #324960;margin-bottom:12px;justify-content:flex-start}
+.pages a{color:#bcd0e4;text-decoration:none;padding:6px 2px 9px;font-weight:600;border-bottom:3px solid transparent}
+.pages a:hover,.pages a[aria-current]{color:#65efca;border-color:#65efca}
 </style>
+<nav class="pages" aria-label="Project pages" hidden><a href="/">Simulation</a><a href="/dashboard" aria-current="page">Dashboard</a></nav>
 <header><div><small>RECORDED EEG　 /　 HELD-OUT TEST</small><h1>Which model transfers best?</h1></div>
 <label>Test group <select id="group"><option value="pooled">A08 + A09</option><option>A08</option><option>A09</option></select></label></header>
 <div id="finding" aria-live="polite"></div><div id="legend" class="legend"></div>
@@ -28,6 +32,9 @@ footer{margin:17px 0}label{font-size:14px}#detail{min-height:46px}
 </section>
 <footer>A01–A07 development · No participant-specific calibration · CNN + LSTM uses the validation-selected 64-unit checkpoint. Only two people were tested. Rankings describe this split. Source: handoff/presentation/metrics.json.</footer>
 <script>
+if(location.pathname==='/dashboard' && /^https?:$/.test(location.protocol)){
+  document.querySelector('.pages').hidden=false;
+}
 const data=/*METRICS*/;
 const keys=['csp_lda','eegnet','cnn_lstm'],names=['CSP + LDA','EEGNet','CNN + LSTM'];
 const colors=['#77c7ff','#65efca','#c9aeff'],labels=['Left','Right','Feet','Tongue'];
