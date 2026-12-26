@@ -1,35 +1,709 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Motor imagery • Warehouse lab</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEUROPILOT · Brain-Controlled Planetary Rover</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%235ef0c6'/%3E%3C/svg%3E">
 <style>
-*{box-sizing:border-box}body{background:#08121e;color:#eef6ff;font:16px system-ui;margin:2vh auto;width:min(96%,1440px)}
-header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-h1{font-size:28px;letter-spacing:-1px;margin:0}small,footer{color:#abc2d8;font-size:14px}
-button,select{background:#19304a;color:white;border:1px solid #36516b;padding:10px 15px;font:inherit;border-radius:8px;cursor:pointer}
-#next{background:#65efca;color:#072726;font-weight:bold}button:disabled{opacity:.48}
-section{border:1px solid #253c52;background:#101f31;border-radius:14px;margin:12px 0;padding:12px 18px}
-canvas{display:block;width:100%}#wave{height:clamp(105px,16vh,190px)}#world{height:clamp(215px,36vh,470px);border-radius:12px}
-#cards{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px;margin:8px 0}
-article{background:#122337;border-top:3px solid var(--accent);padding:9px;border-radius:6px}
-strong{display:block;font-size:19px;margin:3px}#status{color:#73efd0}footer{text-align:center;margin:10px}#cue{font-size:19px}
+:root {
+  --bg: #070d16;
+  --panel: rgba(9, 17, 29, 0.80);
+  --panel-strong: rgba(8, 15, 26, 0.92);
+  --border: rgba(142, 176, 208, 0.22);
+  --border-bright: rgba(94, 240, 198, 0.45);
+  --text: #eaf3fb;
+  --muted: #93acc4;
+  --dim: #647c94;
+  --mint: #5ef0c6;
+  --blue: #66c2ff;
+  --violet: #bfa2ff;
+  --amber: #f5a54a;
+  --red: #ff8078;
+  --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
 
-#steps{display:flex;gap:4px;margin:10px 0 0}
-#steps span{flex:1;padding:7px 0;text-align:center;background:#152a40;color:#b9cfe2;border-radius:5px;font-size:14px}
-#steps .active{background:#65efca;color:#092437;font-weight:700}
-#trace{padding:3px 8px;font-size:14px}
-section{margin:7px 0}#wave{height:13vh}#world{height:39vh}
-@media(max-height:780px){footer{margin:4px}article{padding:4px}body{margin:6px auto}section{padding:6px 12px}}
-.pages:not([hidden]){display:flex;gap:22px;border-bottom:1px solid #324960;margin-bottom:12px;justify-content:flex-start}
-.pages a{color:#bcd0e4;text-decoration:none;padding:6px 2px 9px;font-weight:600;border-bottom:3px solid transparent}
-.pages a:hover,.pages a[aria-current]{color:#65efca;border-color:#65efca}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+
+#world {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+#world:active { cursor: grabbing; }
+
+/* ---- Top Mission Bar ---- */
+.topbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px;
+  background: linear-gradient(180deg, rgba(6, 12, 20, 0.92), rgba(6, 12, 20, 0.62));
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+  z-index: 20;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.brand-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 10px var(--mint);
+  flex-shrink: 0;
+}
+.brand h1 {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--text);
+}
+.brand .divider { color: var(--dim); }
+.brand .mission-tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.top-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  border: 1px solid var(--border);
+  background: rgba(15, 28, 46, 0.72);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.pill.live { border-color: rgba(94, 240, 198, 0.45); color: var(--mint); }
+.pill.warn { border-color: rgba(245, 165, 74, 0.55); color: var(--amber); }
+.pill.err { border-color: rgba(255, 128, 120, 0.55); color: var(--red); }
+
+.nav-links {
+  display: flex;
+  gap: 2px;
+  background: rgba(15, 28, 46, 0.65);
+  padding: 3px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+.nav-links a {
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+  transition: color 0.15s, background 0.15s;
+}
+.nav-links a:hover { color: var(--text); }
+.nav-links a[aria-current="page"] {
+  background: rgba(94, 240, 198, 0.16);
+  color: var(--mint);
+}
+
+/* ---- Buttons & Inputs ---- */
+button, select, input[type="number"] {
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--text);
+  background: rgba(16, 31, 50, 0.88);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 5px 10px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.08s;
+}
+button:hover:not(:disabled), select:hover:not(:disabled) {
+  border-color: rgba(142, 176, 208, 0.55);
+  background: rgba(24, 46, 72, 0.92);
+}
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: 0.42; cursor: not-allowed; }
+button.primary {
+  background: var(--mint);
+  color: #06211e;
+  border-color: var(--mint);
+  font-weight: 700;
+}
+button.primary:hover:not(:disabled) {
+  background: #7cf5d2;
+  border-color: #7cf5d2;
+}
+button.active {
+  border-color: var(--mint);
+  background: rgba(94, 240, 198, 0.16);
+  color: var(--mint);
+}
+input[type="number"] {
+  width: 58px;
+  font-family: var(--mono);
+  cursor: text;
+  padding: 5px 6px;
+}
+
+/* ---- Side HUD Panels ---- */
+.panel {
+  position: fixed;
+  top: 64px;
+  width: 278px;
+  max-height: calc(100vh - 228px);
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  backdrop-filter: blur(8px);
+  padding: 12px;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(142, 176, 208, 0.3) transparent;
+}
+.panel.left { left: 14px; }
+.panel.right { right: 14px; }
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(142, 176, 208, 0.14);
+  padding-bottom: 6px;
+}
+.panel-title {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.micro {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--dim);
+}
+
+/* Prediction Hero */
+.pred-box {
+  background: rgba(14, 27, 44, 0.85);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--mint);
+  border-radius: 8px;
+  padding: 9px 10px;
+}
+.pred-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.pred-class { font-size: 18px; font-weight: 800; margin-top: 2px; line-height: 1.15; }
+.pred-cmd { font-family: var(--mono); font-size: 11px; color: var(--mint); margin-top: 2px; }
+.pred-meta { font-family: var(--mono); font-size: 10px; color: var(--dim); margin-top: 5px; }
+
+/* 3-Model Comparison Cards */
+.model-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.model-row {
+  display: grid;
+  grid-template-columns: 70px 1fr auto;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: rgba(14, 26, 42, 0.65);
+  border: 1px solid transparent;
+  font-size: 11px;
+}
+.model-row.driver {
+  border-color: var(--accent, var(--mint));
+  background: rgba(20, 40, 62, 0.85);
+}
+.model-name { font-weight: 700; display: flex; align-items: center; gap: 5px; font-size: 10.5px; white-space: nowrap; }
+.model-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+.model-pred { font-family: var(--mono); font-size: 10.5px; color: var(--text); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.model-tag { font-family: var(--mono); font-size: 9.5px; color: var(--muted); white-space: nowrap; }
+.model-tag.hit { color: var(--mint); }
+.model-tag.miss { color: var(--red); }
+
+/* Key-value Telemetry Grid */
+.kv-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.kv {
+  background: rgba(14, 26, 42, 0.65);
+  border: 1px solid rgba(142, 176, 208, 0.12);
+  border-radius: 7px;
+  padding: 6px 8px;
+}
+.kv .k { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); }
+.kv .v { font-family: var(--mono); font-size: 13px; font-weight: 700; margin-top: 2px; color: var(--text); }
+
+/* Checkpoint List */
+.cp-list { display: flex; flex-direction: column; gap: 5px; }
+.cp-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px 8px;
+  border-radius: 7px;
+  background: rgba(14, 26, 42, 0.65);
+  border: 1px solid rgba(142, 176, 208, 0.14);
+}
+.cp-item.active { border-color: rgba(94, 240, 198, 0.45); }
+.cp-item.scanning { border-color: var(--amber); }
+.cp-item.complete { border-color: rgba(94, 240, 198, 0.5); background: rgba(14, 42, 42, 0.5); }
+.cp-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; }
+.cp-sub { font-size: 10px; color: var(--muted); }
+.cp-bar { height: 4px; background: rgba(142, 176, 208, 0.18); border-radius: 99px; overflow: hidden; }
+.cp-fill { height: 100%; width: 0%; background: var(--mint); transition: width 0.1s linear; }
+
+/* Pipeline Stepper */
+.stepper {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+.step-chip {
+  text-align: center;
+  padding: 4px 2px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--dim);
+  background: rgba(16, 30, 48, 0.7);
+  border: 1px solid rgba(142, 176, 208, 0.1);
+}
+.step-chip.done { color: var(--mint); border-color: rgba(94, 240, 198, 0.3); }
+.step-chip.active { background: var(--mint); color: #06211e; font-weight: 800; border-color: var(--mint); }
+
+/* Camera Mode Row */
+.cam-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+.cam-grid button { padding: 5px 4px; font-size: 10.5px; }
+
+/* Warning Banner */
+.warn-box {
+  padding: 6px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(245, 165, 74, 0.55);
+  background: rgba(66, 38, 12, 0.75);
+  color: #ffd099;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  display: none;
+}
+.warn-box.show { display: block; }
+
+/* Replay Controls Row */
+.ctrl-row { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+.ctrl-row button { flex: 1; min-width: 58px; padding: 6px 7px; font-size: 11px; }
+
+/* Center Toast / Banner */
+.center-banner {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--panel-strong);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--text);
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  max-width: calc(100vw - 580px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.center-banner b { color: var(--mint); }
+
+/* Bottom Dock: EEG Viewer + Command History */
+.bottom-dock {
+  position: fixed;
+  left: 14px;
+  right: 14px;
+  bottom: 12px;
+  height: 156px;
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 8px;
+  z-index: 16;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.bottom-dock.collapsed {
+  transform: translateY(calc(100% + 14px));
+  opacity: 0;
+  pointer-events: none;
+}
+.dock-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  backdrop-filter: blur(8px);
+  padding: 9px 12px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.dock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.dock-head select { padding: 2px 6px; font-size: 11px; }
+
+#wave-wrap { position: relative; flex: 1; min-height: 0; }
+#wave { width: 100%; height: 100%; display: block; border-radius: 6px; }
+#wave-tip {
+  position: fixed;
+  pointer-events: none;
+  background: rgba(6, 12, 22, 0.94);
+  border: 1px solid var(--border-bright);
+  border-radius: 6px;
+  padding: 4px 7px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text);
+  z-index: 40;
+  display: none;
+}
+
+.history-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(142, 176, 208, 0.3) transparent;
+}
+.hist-row {
+  display: grid;
+  grid-template-columns: 54px 86px 76px 1fr auto;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: rgba(14, 26, 42, 0.62);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+.hist-row .ok { color: var(--mint); font-weight: 700; }
+.hist-row .bad { color: var(--red); font-weight: 700; }
+.hist-empty { color: var(--dim); font-size: 11px; padding: 12px 4px; text-align: center; }
+
+/* Dock restore button when collapsed */
+.dock-toggle-float {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 19;
+  font-size: 11px;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+/* Mission Complete / Survey Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 8, 16, 0.68);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+.modal-backdrop.show { display: flex; }
+.modal {
+  width: min(440px, 92vw);
+  background: var(--panel-strong);
+  border: 1px solid var(--border-bright);
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+.modal h2 { font-size: 20px; letter-spacing: 0.04em; color: var(--mint); }
+.modal p { color: var(--muted); font-size: 12.5px; line-height: 1.5; margin: 8px 0 14px; }
+.modal-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+/* Responsive tightening for smaller laptops */
+@media (max-width: 1100px) {
+  .panel { width: 236px; }
+  .center-banner { max-width: calc(100vw - 500px); font-size: 10.5px; }
+}
+@media (max-width: 900px) {
+  .bottom-dock { grid-template-columns: 1fr; height: 220px; }
+  .panel { max-height: calc(100vh - 290px); width: 215px; }
+  .brand .mission-tag, .brand .divider { display: none; }
+}
 </style>
-<nav class="pages" aria-label="Project pages"><a href="/" aria-current="page">Simulation</a><a href="/dashboard">Dashboard</a></nav>
-<header><h1>Motor imagery <span style="color:#72e6cf">/</span> Warehouse lab</h1>
-<nav><select id="person" aria-label="Participant"><option>A08</option><option>A09</option></select><button id="next">Random trial</button><button id="repeat" disabled>Replay</button><button id="auto">Auto play</button><button id="view">Top view</button></nav></header>
-<div id="steps"><span>Record · 22 × 1000</span><span>Filter · 8–30 Hz</span><span>Crop · 750 samples</span><span>Normalize · train stats</span><span>Decode · 3 models</span><span>Move</span><span>Score</span></div>
-<section><div class="row"><b id="status" role="status">Loading 3D scene…</b><small>250 Hz　<select id="trace" aria-label="Signal stage"><option>Raw · µV</option><option>Filtered · µV</option><option>Window · µV</option><option>Normalized · z</option></select></small></div>
-<canvas id="wave"></canvas>
-<div class="row"><small>0 s</small><small>Shaded interval · 0.5–3.5 s used for classification</small><small>4 s</small></div></section>
-<div class="row" style="margin-bottom:9px"><b id="cue">Recorded cue hidden</b><small id="timing">Frozen models · A01–A07 development</small></div>
-<canvas id="world"></canvas><div id="cards"></div>
-<footer>Left hand → Left　 •　 Right hand → Right　 •　 Both feet → Forward　 •　 Tongue → Stop (amber brake)</footer>
-<footer>Offline replay · Each robot starts at center. Accuracy is from all 288 trials of the selected participant.</footer>
-<script type="module" src="/scene.js"></script></html>
+</head>
+<body>
+
+<canvas id="world" aria-label="NEUROPILOT 3D planetary exploration scene"></canvas>
+
+<!-- Top Mission Control Bar -->
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-dot"></span>
+    <h1>NEUROPILOT</h1>
+    <span class="divider">/</span>
+    <span class="mission-tag">EXPLORATION PROTOCOL 01 · RECORDED EEG REPLAY</span>
+  </div>
+  <div class="top-controls">
+    <span id="conn-pill" class="pill">CHECKING SERVER</span>
+    <span id="fps-pill" class="pill">-- FPS</span>
+    <select id="quality-sel" aria-label="Render quality" title="Render quality">
+      <option value="high">High Q</option>
+      <option value="balanced">Balanced</option>
+    </select>
+    <nav class="nav-links" aria-label="Project pages">
+      <a href="/" aria-current="page">Simulation</a>
+      <a href="/dashboard">Dashboard</a>
+    </nav>
+  </div>
+</header>
+
+<!-- Center Status Pill -->
+<div class="center-banner" id="status-banner" role="status" aria-live="polite">
+  <b id="status-phase">READY</b>
+  <span id="status-text">Initializing 3D planetary environment…</span>
+</div>
+
+<!-- Left Panel: BCI Telemetry & Replay Controls -->
+<aside class="panel left" aria-label="BCI Telemetry">
+  <div class="panel-head">
+    <span class="panel-title">BCI Telemetry</span>
+    <span class="micro" id="trial-badge">TRIAL —</span>
+  </div>
+
+  <div class="stepper" id="stepper" aria-label="Pipeline stages">
+    <span class="step-chip" title="Record 22 × 1000">REC</span>
+    <span class="step-chip" title="Band-pass 8–30 Hz">FLT</span>
+    <span class="step-chip" title="Crop 0.5–3.5 s (750)">CRP</span>
+    <span class="step-chip" title="Normalize train stats">NRM</span>
+    <span class="step-chip" title="Decode 3 frozen models">DEC</span>
+    <span class="step-chip" title="Rover executes command">MOV</span>
+    <span class="step-chip" title="Reveal recorded cue">SCR</span>
+  </div>
+
+  <div class="ctrl-row">
+    <select id="person" aria-label="Participant" style="flex:0.8">
+      <option value="A08">A08</option>
+      <option value="A09">A09</option>
+    </select>
+    <select id="driver-model" aria-label="Driver decoder" style="flex:1.2" title="Decoder controlling the rover">
+      <option value="eegnet">Driver: EEGNet</option>
+      <option value="csp_lda">Driver: CSP+LDA</option>
+      <option value="cnn_lstm">Driver: CNN+LSTM</option>
+    </select>
+  </div>
+
+  <div class="ctrl-row">
+    <button id="btn-run" class="primary">Next Trial</button>
+    <button id="btn-replay" disabled>Replay</button>
+    <button id="btn-pause" disabled>Pause</button>
+  </div>
+
+  <div class="ctrl-row">
+    <button id="btn-auto">Auto Play</button>
+    <select id="speed-sel" aria-label="Playback speed" style="flex:0.8">
+      <option value="0.5">0.5×</option>
+      <option value="1" selected>1×</option>
+      <option value="2">2×</option>
+      <option value="4">Fast</option>
+    </select>
+    <input id="trial-input" type="number" min="1" max="288" placeholder="#" title="Jump to trial 1–288" aria-label="Trial number">
+    <button id="btn-go" style="flex:0.45; min-width:34px" title="Run specified trial">Go</button>
+  </div>
+
+  <div class="pred-box" id="pred-box">
+    <div class="pred-label">Driver Prediction → Rover Command</div>
+    <div class="pred-class" id="pred-class">Awaiting Trial</div>
+    <div class="pred-cmd" id="pred-cmd">No active command</div>
+    <div class="pred-meta" id="pred-meta">Confidence: Unavailable (argmax class ID only)</div>
+  </div>
+
+  <div class="panel-head" style="margin-top:2px">
+    <span class="panel-title">Frozen Decoders</span>
+    <span class="micro" id="infer-ms">-- ms</span>
+  </div>
+  <div class="model-grid" id="model-grid"></div>
+
+  <div class="kv-grid">
+    <div class="kv">
+      <div class="k">Recorded Cue</div>
+      <div class="v" id="cue-val" style="font-size:11.5px">Hidden</div>
+    </div>
+    <div class="kv">
+      <div class="k" id="session-label">Live Session · EEGNet</div>
+      <div class="v" id="session-acc">0 / 0</div>
+    </div>
+  </div>
+  <div class="micro" id="bench-note">Benchmark (288 trials) is historical, separate from live session.</div>
+</aside>
+
+<!-- Right Panel: Rover Telemetry & Mission Objectives -->
+<aside class="panel right" aria-label="Rover Telemetry">
+  <div class="panel-head">
+    <span class="panel-title">Rover Telemetry</span>
+    <span class="micro" id="rov-state">STANDBY</span>
+  </div>
+
+  <div id="warn-box" class="warn-box" role="alert"></div>
+
+  <div class="kv-grid">
+    <div class="kv">
+      <div class="k">Position (X, Z)</div>
+      <div class="v" id="tel-pos">0.0, 0.0</div>
+    </div>
+    <div class="kv">
+      <div class="k">Heading</div>
+      <div class="v" id="tel-hdg">000°</div>
+    </div>
+    <div class="kv">
+      <div class="k">Speed</div>
+      <div class="v" id="tel-spd">0.0 m/s</div>
+    </div>
+    <div class="kv">
+      <div class="k">Distance</div>
+      <div class="v" id="tel-dist">0.0 m</div>
+    </div>
+  </div>
+
+  <div class="panel-head">
+    <span class="panel-title">Protocol 01</span>
+    <span class="micro" id="mission-prog">0 / 3 DONE</span>
+  </div>
+  <div class="kv" style="padding:7px 9px">
+    <div class="k">Next Objective Distance</div>
+    <div class="v" id="tel-next">-- m</div>
+  </div>
+  <div class="cp-list" id="cp-list"></div>
+
+  <div class="panel-head">
+    <span class="panel-title">Camera Mode</span>
+    <span class="micro">DRAG · SCROLL</span>
+  </div>
+  <div class="cam-grid" id="cam-grid">
+    <button data-cam="follow" class="active" title="Key: 1">Follow</button>
+    <button data-cam="cinematic" title="Key: 2">Orbit</button>
+    <button data-cam="top" title="Key: 3">Top</button>
+    <button data-cam="free" title="Key: 4">Free</button>
+  </div>
+  <div class="ctrl-row">
+    <button id="btn-cam-reset" title="Key: R">Reset Cam</button>
+    <button id="btn-mission-reset">Reset Rover</button>
+  </div>
+
+  <div class="micro" style="line-height:1.4">
+    <b>Class Map:</b> 0 Left hand → Steer L · 1 Right hand → Steer R · 2 Both feet → Forward · 3 Tongue → Stop / Scan
+  </div>
+</aside>
+
+<!-- Bottom Dock: EEG Signal Viewer & Command History -->
+<section class="bottom-dock" id="bottom-dock" aria-label="EEG signals and command history">
+  <div class="dock-card">
+    <div class="dock-head">
+      <span class="panel-title">EEG Replay · C3 / Cz / C4 <span class="micro">(3 of 22 channels · 250 Hz)</span></span>
+      <div style="display:flex; gap:6px; align-items:center">
+        <select id="trace" aria-label="Signal stage">
+          <option value="0">Raw · µV</option>
+          <option value="1">Filtered · 8–30 Hz (µV)</option>
+          <option value="2">Window · 0.5–3.5 s (µV)</option>
+          <option value="3">Normalized · z-score</option>
+        </select>
+        <button id="btn-dock-hide" style="padding:2px 7px; font-size:10.5px" title="Toggle dock (Key: H)">Hide</button>
+      </div>
+    </div>
+    <div id="wave-wrap">
+      <canvas id="wave"></canvas>
+    </div>
+  </div>
+
+  <div class="dock-card">
+    <div class="dock-head">
+      <span class="panel-title">Command History</span>
+      <span class="micro" id="hist-count">0 EVENTS</span>
+    </div>
+    <div class="history-list" id="history-list">
+      <div class="hist-empty">Run a trial to record real model predictions and rover actions.</div>
+    </div>
+  </div>
+</section>
+
+<button id="btn-dock-show" class="dock-toggle-float" style="display:none">Show EEG & History (H)</button>
+<div id="wave-tip"></div>
+
+<!-- Mission Complete Modal -->
+<div class="modal-backdrop" id="mission-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <h2 id="modal-title">PROTOCOL 01 COMPLETE</h2>
+    <p>All three planetary research checkpoints (Alpha, Beta, Gamma) were physically reached using recorded EEG replay predictions. Note: this is a simulated BCI outcome, not live headset control or clinical validation.</p>
+    <div class="modal-stats">
+      <div class="kv"><div class="k">Trials Run</div><div class="v" id="mod-trials">0</div></div>
+      <div class="kv"><div class="k">Distance</div><div class="v" id="mod-dist">0 m</div></div>
+      <div class="kv"><div class="k">Driver Hit %</div><div class="v" id="mod-acc">--</div></div>
+    </div>
+    <div class="modal-actions">
+      <button id="btn-modal-close">Keep Exploring</button>
+      <button id="btn-modal-replay" class="primary">Replay Mission</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/scene.js"></script>
+</body>
+</html>
